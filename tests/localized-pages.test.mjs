@@ -111,6 +111,49 @@ for (const [locale, heading, lead, submit] of [
 		),
 	);
 	assert.ok(html.includes(heading), `${locale} has a translated heading`);
+	const approvedCopy =
+		locale === "de"
+			? [
+					"Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+					"Fortschritt, der anhält und belastbar macht.",
+					"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+					"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
+					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
+					"Training nach Bedarf, ohne feste Taktung.",
+					"Für einen definierten Zeitraum, mit klarem Rahmen.",
+					"Personal Training ist Maßarbeit.",
+					"Bereit, wenn du es bist.",
+					"Ich melde mich innerhalb eines Tages.",
+					"Persönliches Training in Berlin-Charlottenburg",
+				]
+			: [
+					"For those who take training seriously – and expect progress.",
+					"Progress that lasts and builds resilience.",
+					"Initial Assessment",
+					"Open Block",
+					"Focused Block",
+					"Personal training is tailored to you.",
+					"Ready when you are.",
+					"I will get back to you within a day.",
+					"Personal training in Berlin-Charlottenburg",
+				];
+	for (const text of approvedCopy)
+		assert.ok(html.includes(text), `${locale}: approved copy: ${text}`);
+	const hero = html.match(
+		/<header\b[^>]*class="hero"[^>]*>(.*?)<\/header>/s,
+	)?.[1];
+	assert.ok(
+		hero?.includes(
+			locale === "de"
+				? "Persönliches Training in Berlin."
+				: "Personal training in Berlin.",
+		),
+		"The hero keeps its own Berlin tagline and punctuation",
+	);
+	assert.ok(
+		!hero.includes("Charlottenburg"),
+		"The footer tagline does not replace the hero tagline",
+	);
 	assert.ok(
 		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),
 	);
