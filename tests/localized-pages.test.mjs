@@ -111,6 +111,90 @@ for (const [locale, heading, lead, submit] of [
 		),
 	);
 	assert.ok(html.includes(heading), `${locale} has a translated heading`);
+	const approvedCopy =
+		locale === "de"
+			? [
+					"Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+					"Fortschritt, der anhält und belastbar macht.",
+					"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+					"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
+					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
+					"Training nach Bedarf, ohne feste Taktung.",
+					"Für einen definierten Zeitraum, mit klarem Rahmen.",
+					"Personal Training ist Maßarbeit.",
+					"Bereit, wenn du es bist.",
+					"Ich melde mich innerhalb eines Tages.",
+					"Persönliches Training in Berlin-Charlottenburg",
+				]
+			: [
+					"For those who take training seriously – and expect progress.",
+					"Progress that lasts and builds resilience.",
+					"Initial Assessment",
+					"Open Block",
+					"Focused Block",
+					"Personal training is tailored to you.",
+					"Ready when you are.",
+					"I will get back to you within a day.",
+					"Personal training in Berlin-Charlottenburg",
+				];
+	for (const text of approvedCopy)
+		assert.ok(html.includes(text), `${locale}: approved copy: ${text}`);
+	const hero = html.match(
+		/<header\b[^>]*class="hero"[^>]*>(.*?)<\/header>/s,
+	)?.[1];
+	assert.ok(
+		hero?.includes(
+			locale === "de"
+				? "Persönliches Training in Berlin."
+				: "Personal training in Berlin.",
+		),
+		"The hero keeps its own Berlin tagline and punctuation",
+	);
+	assert.ok(
+		!hero.includes("Charlottenburg"),
+		"The footer tagline does not replace the hero tagline",
+	);
+	const aboutId = locale === "de" ? "ueber-mich" : "about";
+	const about = html.match(
+		new RegExp(`<section\\b[^>]*id="${aboutId}"[^>]*>(.*?)<\\/section>`, "s"),
+	)?.[1];
+	const prefix = locale === "de" ? "Bewegung als" : "Movement as";
+	const words =
+		locale === "de"
+			? ["Instinkt.", "Studium.", "Handwerk."]
+			: ["instinct.", "study.", "craft."];
+	assert.ok(
+		about?.includes(`aria-label="${prefix} ${words.join(" ")}"`),
+		"The complete About heading is available once to assistive technology",
+	);
+	assert.match(
+		about,
+		/<span[^>]*class="visual-heading[^"]*"[^>]*aria-hidden="true"/,
+		"Animated words do not generate repeated screen-reader announcements",
+	);
+	const visualHeading = about.match(
+		/<span[^>]*class="prefix[^"]*"[^>]*>(.*?)<\/span>/s,
+	)?.[1];
+	assert.equal(
+		visualHeading,
+		prefix,
+		"The visual prefix is fixed and singular",
+	);
+	const renderedWords = [
+		...about.matchAll(/<span[^>]*class="word\b[^"]*"[^>]*>(.*?)<\/span>/gs),
+	].map(([, word]) => word);
+	assert.deepEqual(
+		renderedWords,
+		words,
+		"The three suffixes retain their intended order",
+	);
+	assert.match(
+		about,
+		new RegExp(
+			`<button[^>]*type="button"[^>]*>[\\s\\S]*?${locale === "de" ? "Animation anhalten" : "Pause animation"}[\\s\\S]*?<\\/button>`,
+		),
+		"Automatic motion has a localised native pause control",
+	);
 	assert.ok(
 		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),
 	);
@@ -133,27 +217,69 @@ for (const [locale, heading, lead, submit] of [
 		"Language switching has a no-JS fallback",
 	);
 	assert.ok(
-		/<astro-island[^>]*component-url="[^"]*ContactForm[^"]*"[^>]*client="load"/.test(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*client="load"/.test(
 			html,
 		),
-		"Contact form is a hydrated Svelte island",
+		"Contact entry and form share one hydrated Svelte island",
+	);
+	const contactIsland = html.match(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*>/,
+	)?.[0];
+	assert.ok(
+		contactIsland?.includes('data-astro-transition-persist="contact-form"'),
+		"The complete contact section preserves its form state across navigation",
 	);
 	const contact = html.match(
 		new RegExp(
-			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>\\s*<\\/main>`,
+			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>(?:\\s|<!--.*?-->)*<\\/astro-island>(?:\\s|<!--.*?-->)*<\\/main>`,
 			"s",
 		),
 	)?.[1];
 	assert.ok(contact, "Contact is the last homepage section");
+	assert.ok(
+		!/<div[^>]*class="contact__form[^"]*"[^>]*(?:\binert\b|aria-hidden="true")/.test(
+			contact,
+		),
+		"Without JavaScript the form is visible and operable",
+	);
 	assert.ok(contact.includes(lead), "Contact introduction is translated");
 	assert.ok(contact.includes(submit), "Form button is translated");
+	for (const [field, id, label] of [
+		["name", "name", "Name"],
+		["email", "email", locale === "de" ? "E-Mail" : "Email"],
+		["message", "nachricht", locale === "de" ? "Nachricht" : "Message"],
+	]) {
+		const input = contact.match(
+			new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`),
+		)?.[0];
+		assert.ok(input?.includes(`id="${id}"`));
+		assert.ok(
+			input.includes('placeholder=" "'),
+			"Floating labels have a blank placeholder hook",
+		);
+		const renderedLabel = contact.match(
+			new RegExp(`<label\\b[^>]*for="${id}"[^>]*>(.*?)<\\/label>`, "s"),
+		)?.[1];
+		assert.ok(
+			renderedLabel?.includes(label),
+			`${field} keeps a real localised label`,
+		);
+	}
+	assert.match(
+		contact,
+		/<textarea[^>]*name="message"[^>]*rows="1"/,
+		"The message starts at one line",
+	);
 	assert.ok(
 		contact.includes(
-			locale === "de"
-				? "Was möchtest du erreichen, und wie trainierst du aktuell?"
-				: "What would you like to achieve, and how do you train currently?",
+			locale === "de" ? "Oder direkt per Mail." : "Or email me directly.",
 		),
-		"Message placeholder is localized",
+	);
+	assert.ok(
+		contact.includes(
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "First conversation")}"`,
+		),
+		"The direct email alternative retains the localised subject",
 	);
 	for (const field of ["name", "email", "message"]) {
 		assert.ok(

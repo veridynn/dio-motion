@@ -1,5 +1,6 @@
 ---
 import { copy, type Locale, sectionIds } from "../../lib/i18n";
+import AboutHeading from "../AboutHeading.svelte";
 
 interface Props {
 	locale: Locale;
@@ -14,12 +15,12 @@ const t = copy[locale];
 			<span>Silvo Miguel<br>Personal Trainer · Berlin</span>
 		</div>
 		<div class="about__text">
-			<h2 class="h-sub reveal">{t.aboutHeading[0]}<br>{t.aboutHeading[1]}</h2>
+			<div class="reveal">
+				<AboutHeading locale={locale} client:load />
+			</div>
 			<p class="body reveal">{t.aboutLead[0]}<br>{t.aboutLead[1]}</p>
 			<p class="body reveal">{t.aboutBody}</p>
-			<p class="meta reveal about__sig">
-				Silvo Miguel · Personal Trainer · dio motion · Berlin
-			</p>
+			<p class="meta reveal about__sig">Silvo Miguel · Berlin</p>
 		</div>
 	</div>
 </section>

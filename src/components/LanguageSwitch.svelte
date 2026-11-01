@@ -36,6 +36,11 @@
 					location.search +
 					localizeHash(location.hash, next),
 			);
+			// Persisted translated content can settle after the page swap.
+			await new Promise<void>((resolve) => {
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+			});
+			restoreScroll();
 			document
 				.getElementById("language-trigger")
 				?.focus({ preventScroll: true });

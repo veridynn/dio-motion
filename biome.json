@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!!**/.agents", "!!**/.codex", "!!skills-lock.json"]
+		"includes": ["**", "!!**/.agents", "!!.codex", "!!skills-lock.json"]
 	},
 	"formatter": {
 		"enabled": true,
