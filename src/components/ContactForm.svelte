@@ -24,17 +24,23 @@
 	let { locale, accessKey = "" }: { locale: Locale; accessKey?: string } =
 		$props();
 	const t = $derived(copy[locale]);
+	const emailAddress = "silvo@diomotion.com";
+	const emailHref = $derived(
+		`mailto:${emailAddress}?subject=${encodeURIComponent(t.emailSubject)}`,
+	);
 	const configured = $derived(accessKeySchema.allows(accessKey));
 	let ready = $state(false);
 	let name = $state("");
 	let email = $state("");
 	let message = $state("");
+	let messageInput: HTMLTextAreaElement | undefined;
 	let busy = $state(false);
 	let status = $state<"idle" | "success" | "error" | "captcha">("idle");
 	let errors = $state<Partial<Record<keyof ContactInput, boolean>>>({});
 
 	onMount(() => {
 		ready = true;
+		resizeMessage();
 		if (!configured) return;
 		const script = document.createElement("script");
 		script.src = "https://web3forms.com/client/script.js";
@@ -45,6 +51,12 @@
 		document.body.append(script);
 		return () => script.remove();
 	});
+
+	function resizeMessage() {
+		if (!messageInput || CSS.supports("field-sizing", "content")) return;
+		messageInput.style.height = "auto";
+		messageInput.style.height = `${messageInput.scrollHeight + messageInput.offsetHeight - messageInput.clientHeight}px`;
+	}
 
 	function shake(element: HTMLElement) {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -107,6 +119,7 @@
 	) {
 		validateField(field, event.currentTarget, true);
 		checkLimit(event);
+		if (field === "message") resizeMessage();
 	}
 
 	async function submit(
@@ -144,6 +157,8 @@
 			await sendContact(fields, accessKey, t.emailSubject, captcha);
 			name = email = message = "";
 			status = "success";
+			await tick();
+			resizeMessage();
 		} catch {
 			status = verified ? "error" : "captcha";
 		} finally {
@@ -152,6 +167,8 @@
 		}
 	}
 </script>
+
+<svelte:window onresize={resizeMessage} />
 
 <form
 	novalidate={ready}
@@ -176,6 +193,7 @@
 				type="text"
 				bind:value={name}
 				autocomplete="name"
+				placeholder=" "
 				maxlength="100"
 				onblur={(event) => validateField("name", event.currentTarget)}
 				oninput={(event) => handleInput("name", event)}
@@ -192,6 +210,7 @@
 				type="email"
 				bind:value={email}
 				autocomplete="email"
+				placeholder=" "
 				maxlength="254"
 				onblur={(event) => validateField("email", event.currentTarget)}
 				oninput={(event) => handleInput("email", event)}
@@ -210,10 +229,11 @@
 			<textarea
 				id="nachricht"
 				name="message"
-				rows="4"
+				rows="1"
 				bind:value={message}
+				bind:this={messageInput}
 				maxlength="5000"
-				placeholder={t.messagePlaceholder}
+				placeholder=" "
 				onblur={(event) => validateField("message", event.currentTarget)}
 				oninput={(event) => handleInput("message", event)}
 				onbeforeinput={checkLimit}
@@ -251,28 +271,51 @@
 	{#if status === "success"}
 		<p>{t.formSuccess}</p>
 	{:else if status === "error"}
-		<p>{t.formError}</p>
+		<p>
+			{t.formError}
+			<a class="text-link" href={emailHref}>{emailAddress}</a>.
+			{t.formErrorRetry}
+		</p>
 	{:else if status === "captcha"}
 		<p>{t.captchaError}</p>
 	{/if}
 </div>
+<p class="form-help">
+	{t.directEmail}<br>
+	<a class="text-link" href={emailHref}>{emailAddress}</a>
+</p>
 
 <style>
 	form {
 		--control-gap: 0.25rem;
 	}
+	.field {
+		position: relative;
+		padding-block-start: 1.25rem;
+	}
 	.field + .field {
 		margin-top: var(--space-xs);
 	}
 	:global(.contact-label) {
-		display: flex;
-		justify-content: space-between;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.2em;
+		position: absolute;
+		inset-block-start: 1.25rem;
+		inset-inline-start: 0;
+		display: inline-flex;
+		gap: 0.35em;
+		font-weight: 400;
 		font-size: var(--fs-sm);
+		line-height: 1.5;
 		color: var(--asche);
-		margin-bottom: var(--control-gap);
+		transform: translateY(0.625rem);
+		transform-origin: left top;
+		transition: transform var(--motion-duration-normal) var(--motion-ease-out);
+	}
+	.field:focus-within :global(.contact-label),
+	.field:has(:is(input, textarea):not(:placeholder-shown))
+		:global(.contact-label),
+	.field:has(input:autofill) :global(.contact-label),
+	.field:has(input:-webkit-autofill) :global(.contact-label) {
+		transform: translateY(-1rem) scale(0.9);
 	}
 	.optional {
 		font-weight: 400;
@@ -291,43 +334,40 @@
 		font-weight: 400;
 		line-height: 1.5;
 		color: var(--ink);
-		background: var(--bone);
-		border: var(--field-border-width) solid var(--sandstein);
-		border-radius: var(--squircle-radius);
-		padding: var(--field-padding-block) 0.5em;
-		transition:
-			border-color var(--motion-duration-normal) var(--motion-ease),
-			background-color var(--motion-duration-normal) var(--motion-ease);
+		background: transparent;
+		border: 0;
+		border-bottom: var(--field-border-width) solid var(--sandstein);
+		border-radius: 0;
+		padding: var(--field-padding-block) 0;
+		transition: border-color var(--motion-duration-normal) var(--motion-ease);
 	}
 	input:focus,
 	textarea:focus {
-		border-color: var(--sandstein);
-		background: var(--bone-kuehl);
+		border-bottom-color: var(--ink);
+	}
+	:is(input, textarea):focus-visible {
+		outline: none;
+		box-shadow: 0 1px 0 var(--ink);
 	}
 	:is(input, textarea)[aria-invalid="true"] {
-		border-color: var(--error);
-		box-shadow: inset 0 0 0 1px var(--error);
+		border-bottom-color: var(--error);
+		box-shadow: 0 1px 0 var(--error);
 	}
-	textarea::placeholder {
-		color: var(--asche);
-		opacity: 1;
+	:is(input, textarea)::placeholder {
+		color: transparent;
 	}
 	textarea {
 		field-sizing: content;
 		resize: none;
 		overflow-y: auto;
-		min-height: calc(
-			4lh +
-			2 *
-			var(--field-padding-block) +
-			2 *
-			var(--field-border-width)
+		min-height: max(
+			var(--control-height-sm),
+			calc(1lh + 2 * var(--field-padding-block) + var(--field-border-width))
 		);
 		max-height: calc(
 			8lh +
 			2 *
 			var(--field-padding-block) +
-			2 *
 			var(--field-border-width)
 		);
 	}
@@ -363,7 +403,8 @@
 		margin: 0;
 		min-width: 0;
 	}
-	.captcha-notice a {
+	.form-help a,
+	.form-status a {
 		color: inherit;
 		text-underline-offset: 0.2em;
 	}

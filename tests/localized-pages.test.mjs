@@ -231,13 +231,42 @@ for (const [locale, heading, lead, submit] of [
 	assert.ok(contact, "Contact is the last homepage section");
 	assert.ok(contact.includes(lead), "Contact introduction is translated");
 	assert.ok(contact.includes(submit), "Form button is translated");
+	for (const [field, id, label] of [
+		["name", "name", "Name"],
+		["email", "email", locale === "de" ? "E-Mail" : "Email"],
+		["message", "nachricht", locale === "de" ? "Nachricht" : "Message"],
+	]) {
+		const input = contact.match(
+			new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`),
+		)?.[0];
+		assert.ok(input?.includes(`id="${id}"`));
+		assert.ok(
+			input.includes('placeholder=" "'),
+			"Floating labels have a blank placeholder hook",
+		);
+		const renderedLabel = contact.match(
+			new RegExp(`<label\\b[^>]*for="${id}"[^>]*>(.*?)<\\/label>`, "s"),
+		)?.[1];
+		assert.ok(
+			renderedLabel?.includes(label),
+			`${field} keeps a real localised label`,
+		);
+	}
+	assert.match(
+		contact,
+		/<textarea[^>]*name="message"[^>]*rows="1"/,
+		"The message starts at one line",
+	);
 	assert.ok(
 		contact.includes(
-			locale === "de"
-				? "Was möchtest du erreichen, und wie trainierst du aktuell?"
-				: "What would you like to achieve, and how do you train currently?",
+			locale === "de" ? "Oder direkt per Mail." : "Or email me directly.",
 		),
-		"Message placeholder is localized",
+	);
+	assert.ok(
+		contact.includes(
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "First conversation")}"`,
+		),
+		"The direct email alternative retains the localised subject",
 	);
 	for (const field of ["name", "email", "message"]) {
 		assert.ok(

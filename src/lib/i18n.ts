@@ -93,16 +93,16 @@ export const copy = {
 		name: "Name",
 		email: "E-Mail",
 		message: "Nachricht",
-		messagePlaceholder:
-			"Was möchtest du erreichen, und wie trainierst du aktuell?",
 		sendMessage: "Anfrage senden",
 		sending: "Wird gesendet …",
 		formPreview:
 			"Danke! Das ist ein Test – deine Anfrage wurde noch nicht versendet.",
 		optional: "(optional)",
 		formSuccess: "Angekommen.",
-		formError:
-			"Das hat nicht geklappt. Deine Eingaben bleiben erhalten. Bitte versuche es erneut.",
+		directEmail: "Oder direkt per Mail.",
+		formError: "Das hat nicht geklappt. Schreib mir direkt an",
+		formErrorRetry:
+			"Deine Eingaben bleiben erhalten. Bitte versuche es erneut.",
 		captchaError:
 			"Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
 		captchaNotice: "Geschützt durch hCaptcha. Es gelten die",
@@ -175,16 +175,15 @@ export const copy = {
 		name: "Name",
 		email: "Email",
 		message: "Message",
-		messagePlaceholder:
-			"What would you like to achieve, and how do you train currently?",
 		sendMessage: "Send enquiry",
 		sending: "Sending …",
 		formPreview:
 			"Thank you! This is a test — your enquiry has not been sent yet.",
 		optional: "(optional)",
 		formSuccess: "Received.",
-		formError:
-			"That did not work. Your entries are preserved. Please try again.",
+		directEmail: "Or email me directly.",
+		formError: "That did not work. Email me directly at",
+		formErrorRetry: "Your entries are preserved. Please try again.",
 		captchaError:
 			"The security check could not be completed. Please try again.",
 		captchaNotice: "Protected by hCaptcha. See its",

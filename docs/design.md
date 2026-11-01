@@ -26,6 +26,13 @@ The pause control freezes the current frame. Screen readers receive one complete
 static heading; reduced motion and no JavaScript display all three words without
 animation. Keep the suffix area wide enough for the longest word to avoid shifts.
 
+Contact fields use transparent surfaces with only a bottom border. Keep each real
+label associated with its control: it occupies the placeholder position when
+empty and moves above the value on focus, filled input or autofill. Labels remain
+smaller than the input text. The message starts at one line and grows to the
+existing eight-line limit before scrolling internally; native `field-sizing`
+handles this where supported, with a JavaScript measurement fallback.
+
 - Fixed-navigation height feeds page offsets, anchor margins, and usable viewport
   height. Keep its calculation and breakpoint aligned with
   [Navigation.svelte](../src/components/Navigation.svelte), or anchors land behind it.
