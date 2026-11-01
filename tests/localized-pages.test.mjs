@@ -217,18 +217,31 @@ for (const [locale, heading, lead, submit] of [
 		"Language switching has a no-JS fallback",
 	);
 	assert.ok(
-		/<astro-island[^>]*component-url="[^"]*ContactForm[^"]*"[^>]*client="load"/.test(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*client="load"/.test(
 			html,
 		),
-		"Contact form is a hydrated Svelte island",
+		"Contact entry and form share one hydrated Svelte island",
+	);
+	const contactIsland = html.match(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*>/,
+	)?.[0];
+	assert.ok(
+		contactIsland?.includes('data-astro-transition-persist="contact-form"'),
+		"The complete contact section preserves its form state across navigation",
 	);
 	const contact = html.match(
 		new RegExp(
-			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>\\s*<\\/main>`,
+			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>(?:\\s|<!--.*?-->)*<\\/astro-island>(?:\\s|<!--.*?-->)*<\\/main>`,
 			"s",
 		),
 	)?.[1];
 	assert.ok(contact, "Contact is the last homepage section");
+	assert.ok(
+		!/<div[^>]*class="contact__form[^"]*"[^>]*(?:\binert\b|aria-hidden="true")/.test(
+			contact,
+		),
+		"Without JavaScript the form is visible and operable",
+	);
 	assert.ok(contact.includes(lead), "Contact introduction is translated");
 	assert.ok(contact.includes(submit), "Form button is translated");
 	for (const [field, id, label] of [

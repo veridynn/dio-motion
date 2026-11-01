@@ -15,9 +15,16 @@ point to the intended live domain. Legal routes currently contain headings only.
 
 ## State across navigation
 
-The navigation and contact form are named `transition:persist` islands. Locale
+The navigation and complete contact section are named `transition:persist` islands. Locale
 props change without remounting them. Preserve the form draft, translated anchor,
 query string, scroll position, and language-trigger focus when switching languages.
+
+[ContactSection.svelte](../src/components/ContactSection.svelte) owns the
+`contact-form` persistence boundary, including its introduction and child form.
+Keep the localised section ID reactive and do not add a second persisted island
+inside it. The entrance reveals once and must not reset on a language change.
+The language switch restores scroll again after the persisted translated content
+has settled, before returning focus to the language trigger.
 
 Keep language selection content inside the persisted navigation island so page
 swaps retain its markup. Refresh navigation observers on `astro:page-load`,

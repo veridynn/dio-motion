@@ -33,6 +33,12 @@ smaller than the input text. The message starts at one line and grows to the
 existing eight-line limit before scrolling internally; native `field-sizing`
 handles this where supported, with a JavaScript measurement fallback.
 
+The contact entrance reserves its final layout before revealing the form. On
+desktop the introduction starts centred and moves left; on narrow screens it
+stays above the form. Reveal when the introduction reaches the viewport, once.
+Keyboard navigation and reduced motion expose the form immediately without
+moving focus. Without JavaScript, render the ordinary visible contact layout.
+
 - Fixed-navigation height feeds page offsets, anchor margins, and usable viewport
   height. Keep its calculation and breakpoint aligned with
   [Navigation.svelte](../src/components/Navigation.svelte), or anchors land behind it.
