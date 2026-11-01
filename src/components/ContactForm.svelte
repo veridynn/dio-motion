@@ -1,49 +1,34 @@
-<script module lang="ts">
-	import type { CaptchaClient } from "../lib/contact";
-
-	declare global {
-		interface Window {
-			hcaptcha?: CaptchaClient;
-		}
-	}
-</script>
-
 <script lang="ts">
 	import { type } from "arktype";
 	import { Button, Label } from "bits-ui";
 	import { onMount, tick } from "svelte";
 	import {
-		accessKeySchema,
 		type ContactInput,
+		clearContactDraft,
 		contactSchema,
-		getCaptchaToken,
+		formCodeSchema,
+		loadContactDraft,
+		saveContactDraft,
 		sendContact,
 	} from "../lib/contact";
 	import { copy, type Locale } from "../lib/i18n";
 
-	let { locale, accessKey = "" }: { locale: Locale; accessKey?: string } =
+	let { locale, formCode = "" }: { locale: Locale; formCode?: string } =
 		$props();
 	const t = $derived(copy[locale]);
-	const configured = $derived(accessKeySchema.allows(accessKey));
+	const configured = $derived(formCodeSchema.allows(formCode));
 	let ready = $state(false);
 	let name = $state("");
 	let email = $state("");
 	let message = $state("");
 	let busy = $state(false);
-	let status = $state<"idle" | "success" | "error" | "captcha">("idle");
+	let status = $state<"idle" | "success" | "error">("idle");
 	let errors = $state<Partial<Record<keyof ContactInput, boolean>>>({});
 
 	onMount(() => {
+		const draft = loadContactDraft();
+		if (draft) ({ name, email, message } = draft);
 		ready = true;
-		if (!configured) return;
-		const script = document.createElement("script");
-		script.src = "https://web3forms.com/client/script.js";
-		script.async = true;
-		script.onerror = () => {
-			status = "captcha";
-		};
-		document.body.append(script);
-		return () => script.remove();
 	});
 
 	function shake(element: HTMLElement) {
@@ -107,6 +92,12 @@
 	) {
 		validateField(field, event.currentTarget, true);
 		checkLimit(event);
+		saveContactDraft({
+			name,
+			email,
+			message,
+			[field]: event.currentTarget.value,
+		});
 	}
 
 	async function submit(
@@ -137,34 +128,39 @@
 			return;
 		}
 		busy = true;
-		let verified = false;
 		try {
-			const captcha = await getCaptchaToken(window.hcaptcha);
-			verified = true;
-			await sendContact(fields, accessKey, t.emailSubject, captcha);
+			const honeypot = new FormData(form).get("_gotcha");
+			await sendContact(
+				fields,
+				formCode,
+				t.emailSubject,
+				locale,
+				type("string").assert(honeypot),
+			);
 			name = email = message = "";
+			clearContactDraft();
 			status = "success";
 		} catch {
-			status = verified ? "error" : "captcha";
+			status = "error";
 		} finally {
 			busy = false;
-			window.hcaptcha?.reset();
 		}
 	}
 </script>
 
 <form
 	novalidate={ready}
-	action="https://api.web3forms.com/submit"
+	action={configured ? `https://form.taxi/s/${formCode}` : undefined}
 	method="post"
 	aria-busy={busy}
 	onsubmit={submit}
 >
-	<!-- biome-ignore lint/a11y/noAccessKey: accessKey is the form service token, not an HTML keyboard shortcut. -->
-	<input type="hidden" name="access_key" value={accessKey}>
-	<input type="hidden" name="subject" value={t.emailSubject}>
-	<input type="hidden" name="from_name" value="dio motion.">
-	<fieldset disabled={busy}>
+	<input type="hidden" name="_subject" value={t.emailSubject}>
+	<input type="hidden" name="_lang" value={locale}>
+	<div hidden aria-hidden="true">
+		<input type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+	</div>
+	<fieldset disabled={busy || (!ready && !configured)}>
 		<div class="field">
 			<Label.Root class="contact-label" for="name">
 				<span>{t.name}</span>
@@ -226,34 +222,16 @@
 				<span>{errors.message ? t.messageError : ""}</span>
 			</p>
 		</div>
-		{#if configured}
-			<div
-				class="h-captcha"
-				data-captcha="true"
-				data-lang={locale}
-				data-size="invisible"
-			></div>
-		{/if}
 		<Button.Root class="btn contact-submit" type="submit" disabled={busy}
 			>{busy ? t.sending : t.sendMessage}</Button.Root
 		>
 	</fieldset>
 </form>
-{#if configured}
-	<p class="form-help captcha-notice">
-		{t.captchaNotice}
-		<a href="https://www.hcaptcha.com/privacy">{t.privacy}</a>
-		{t.captchaAnd}
-		<a href="https://www.hcaptcha.com/terms">{t.captchaTerms}</a>.
-	</p>
-{/if}
 <div class="form-status" role="status" aria-live="polite" aria-atomic="true">
 	{#if status === "success"}
 		<p>{t.formSuccess}</p>
 	{:else if status === "error"}
 		<p>{t.formError}</p>
-	{:else if status === "captcha"}
-		<p>{t.captchaError}</p>
 	{/if}
 </div>
 
@@ -351,21 +329,11 @@
 			width: fit-content;
 		}
 	}
-	.form-help {
-		margin-top: var(--space-md);
-		font-size: var(--fs-sm);
-		line-height: 1.6;
-		color: var(--asche);
-	}
 	fieldset {
 		border: 0;
 		padding: 0;
 		margin: 0;
 		min-width: 0;
-	}
-	.captcha-notice a {
-		color: inherit;
-		text-underline-offset: 0.2em;
 	}
 	:global(.contact-submit:disabled) {
 		opacity: 0.6;

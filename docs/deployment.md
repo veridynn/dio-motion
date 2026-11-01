@@ -12,9 +12,9 @@ change or release; repository files do not prove they are applied.
 | Preview branches | All branches; native previews exclude fork PRs |
 | Build | `pnpm build` from the repository root; output `dist` |
 | Runtimes | Match [package.json](../package.json), using `NODE_VERSION` and `PNPM_VERSION` overrides in Preview and Production |
-| Form delivery | Set `PUBLIC_WEB3FORMS_ACCESS_KEY` separately in Preview and Production Variables and Secrets; rebuild after changes |
+| Form delivery | Set `PUBLIC_FORM_TAXI_FORM_CODE` separately in Preview and Production Variables and Secrets; rebuild after changes |
 
-Before testing delivery, configure the recipient and CAPTCHA using
+Before testing delivery, configure the recipient and spam protection using
 [contact configuration](contact.md#configuration).
 
 For project `dio-motion`, the production URL is `https://dio-motion.pages.dev`;

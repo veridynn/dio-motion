@@ -21,14 +21,12 @@ const t = copy[locale];
 			<p class="lead">{t.contactLead}</p>
 		</div>
 		<div class="contact__form">
-			<!-- biome-ignore-start lint/a11y/noAccessKey: accessKey is a Svelte component prop, not an HTML keyboard shortcut. -->
 			<ContactForm
-				accessKey={import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY}
+				formCode={import.meta.env.PUBLIC_FORM_TAXI_FORM_CODE}
 				locale={locale}
 				client:load
 				transition:persist="contact-form"
 			/>
-			<!-- biome-ignore-end lint/a11y/noAccessKey: End component prop workaround. -->
 		</div>
 	</div>
 </section>

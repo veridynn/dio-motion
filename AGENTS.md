@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Dio Motion's German/English personal-training site uses static Astro pages,
-Svelte islands, and direct Web3Forms delivery; there is no application server.
+Svelte islands, and direct Form.taxi delivery; there is no application server.
 Use pnpm package scripts. [README](README.md) covers setup.
 
 When changing public copy, routes, or anchors, update German and English together.

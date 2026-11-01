@@ -104,11 +104,6 @@ export const copy = {
 		formSuccess: "Danke! Deine Nachricht wurde gesendet.",
 		formError:
 			"Deine Nachricht konnte nicht bestätigt werden. Deine Eingaben bleiben erhalten. Bitte versuche es erneut.",
-		captchaError:
-			"Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
-		captchaNotice: "Geschützt durch hCaptcha. Es gelten die",
-		captchaAnd: " und die ",
-		captchaTerms: "Nutzungsbedingungen",
 		emailError: "Bitte gib eine gültige E-Mail-Adresse ein",
 		messageError: "Bitte schreibe eine Nachricht",
 		emailSubject: "Erstes Gespräch",
@@ -192,11 +187,6 @@ export const copy = {
 		formSuccess: "Thank you! Your message has been sent.",
 		formError:
 			"We could not confirm your message was sent. Your entries are preserved. Please try again.",
-		captchaError:
-			"The security check could not be completed. Please try again.",
-		captchaNotice: "Protected by hCaptcha. See its",
-		captchaAnd: " and ",
-		captchaTerms: "Terms of Service",
 		emailError: "Please enter a valid email address",
 		messageError: "Please write a message",
 		emailSubject: "First conversation",

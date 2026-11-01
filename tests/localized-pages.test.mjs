@@ -163,19 +163,41 @@ for (const [locale, heading, lead, submit] of [
 			"Each field keeps a live error slot before validation",
 		);
 	}
-	if (contact.includes('data-captcha="true"')) {
-		assert.ok(
-			contact.includes('data-size="invisible"'),
-			"Configured CAPTCHA has no checkbox",
-		);
-		assert.ok(contact.includes('href="https://www.hcaptcha.com/privacy"'));
-		assert.ok(contact.includes('href="https://www.hcaptcha.com/terms"'));
-	}
+	const form = contact.match(/<form\b[^>]*>/)?.[0];
 	assert.ok(
-		/<form[^>]*action="https:\/\/api\.web3forms\.com\/submit"[^>]*method="post"/.test(
+		form?.includes('method="post"'),
+		"Form submits without exposing fields in URL queries",
+	);
+	const action = form.match(/action="([^"]*)"/)?.[1];
+	if (action) {
+		assert.match(
+			action,
+			/^https:\/\/form\.taxi\/s\/[A-Za-z0-9_-]+$/,
+			"Configured form posts only to its Form.taxi endpoint",
+		);
+	} else {
+		assert.match(
+			contact,
+			/<fieldset[^>]*disabled/,
+			"Unconfigured no-JavaScript form cannot submit to the site",
+		);
+	}
+	assert.match(contact, /<input[^>]*type="hidden"[^>]*name="_subject"/);
+	assert.match(
+		contact,
+		new RegExp(`<input[^>]*name="_lang"[^>]*value="${locale}"`),
+		"Provider fallback language follows the page",
+	);
+	assert.match(
+		contact,
+		/<div[^>]*hidden[^>]*aria-hidden="true"[^>]*>\s*<input[^>]*name="_gotcha"[^>]*tabindex="-1"[^>]*autocomplete="off"/,
+		"Honeypot is hidden from users and excluded from keyboard navigation",
+	);
+	assert.ok(
+		!/web3forms|hcaptcha|h-captcha|name="access_key"|name="from_name"/i.test(
 			contact,
 		),
-		"Form posts to the email service without leaking fields into URL queries",
+		"Old provider fields, CAPTCHA and notices are removed",
 	);
 	assert.ok(
 		/<input[^>]*name="email"[^>]*required/.test(contact),

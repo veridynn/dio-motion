@@ -7,15 +7,16 @@
 | Command | Coverage |
 | --- | --- |
 | `pnpm check` | Biome formatting, lint, and imports; Astro/Svelte/TypeScript diagnostics. No browser execution. |
-| `pnpm test` | [Contact helpers](../tests/contact-form.test.mjs): validation, fresh CAPTCHA tokens, delivery payloads, and failure handling. Fetch and CAPTCHA are mocked; no email is sent. |
-| `pnpm test:pages` | Builds and [inspects localized HTML](../tests/localized-pages.test.mjs): routes, metadata, anchors, form markup, island directives, and redirect files. CAPTCHA markup checks run only with a configured key. |
+| `pnpm test` | [Contact helpers](../tests/contact-form.test.mjs): validation, Form.taxi delivery payloads, response failures, and local draft storage. Fetch and storage are mocked; no email is sent. |
+| `pnpm test:pages` | Builds and [inspects localized HTML](../tests/localized-pages.test.mjs): routes, metadata, anchors, form markup, island directives, and redirect files. Configured builds also check the Form.taxi endpoint. |
 | `pnpm test:deployments` | [Deployment reporting](../tests/deployments.test.mjs): real build results, preview/production labels, failures, retries, reruns, and rejection of stale or untrusted checks. GitHub is mocked; no deployment is created. |
 | `pnpm test:release` | [Release safeguards](../tests/release.test.mjs): version/changelog agreement, cumulative notes, deployment retries, both languages, stale commits, immutable tags, and reruns. GitHub and HTTP are mocked; nothing is published. |
 
 HTML assertions do not prove hydration, language-switch persistence, or hosting
-HTTP redirects. Contact mocks do not prove provider enforcement, actual receipt,
-or timeout expiry. The CAPTCHA script loads during hydration; no-JavaScript
-delivery is unverified.
+HTTP redirects. Contact mocks do not prove provider spam filtering, actual
+receipt, or timeout expiry. No contact-provider script is loaded. No-JavaScript
+delivery and provider account settings need separate verification; local draft
+persistence requires JavaScript.
 
 Page checks also verify build metadata, the compact footer version, and the
 translated preview tooltip on every content route. To exercise Cloudflare's
@@ -36,5 +37,8 @@ After contact or navigation changes, check both languages on desktop and mobile:
   [navigation persistence contract](architecture.md#state-across-navigation).
 - Submit invalid fields, then correct and retry. Check focus and error announcements.
 - Exercise keyboard controls and reduced motion for affected interactions.
-- For delivery changes, follow [contact configuration](contact.md#configuration),
-  then verify receipt and provider-side CAPTCHA rejection.
+- For delivery changes, block external submissions and use mocked responses to
+  check success, failure, retry and draft clearing. Check reload persistence and
+  unavailable/corrupt browser storage. Follow
+  [contact configuration](contact.md#configuration) for a separately authorised
+  real delivery/reply and provider-side spam-filter test.

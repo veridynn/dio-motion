@@ -1,4 +1,5 @@
 import { type } from "arktype";
+import type { Locale } from "./i18n";
 
 export const contactSchema = type({
 	"+": "reject",
@@ -8,50 +9,68 @@ export const contactSchema = type({
 });
 
 export type ContactInput = typeof contactSchema.infer;
-export const accessKeySchema = type("string.uuid");
+export const formCodeSchema = type("string").matching(/^[A-Za-z0-9_-]+$/);
 const responseSchema = type({ success: "boolean" });
-const captchaResponseSchema = type({ response: "string > 0" });
+const draftSchema = type({
+	"+": "reject",
+	name: "string <= 100",
+	email: "string <= 254",
+	message: "string <= 5000",
+});
+const draftKey = "dio-motion.contact-draft";
 
-export interface CaptchaClient {
-	execute(
-		widgetId: undefined,
-		options: { async: true },
-	): Promise<{ response: string }>;
-	reset(): void;
+export function loadContactDraft(): ContactInput | undefined {
+	try {
+		const stored = localStorage.getItem(draftKey);
+		return stored ? draftSchema.assert(JSON.parse(stored)) : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
-export async function getCaptchaToken(
-	client: CaptchaClient | undefined,
-): Promise<string> {
-	if (!client) throw new Error("Captcha is not ready");
-	const result: unknown = await client.execute(undefined, { async: true });
-	return captchaResponseSchema.assert(result).response;
+export function saveContactDraft(input: ContactInput): void {
+	try {
+		if (!input.name && !input.email && !input.message) {
+			localStorage.removeItem(draftKey);
+		} else {
+			localStorage.setItem(draftKey, JSON.stringify(input));
+		}
+	} catch {
+		return;
+	}
+}
+
+export function clearContactDraft(): void {
+	try {
+		localStorage.removeItem(draftKey);
+	} catch {
+		return;
+	}
 }
 
 export async function sendContact(
 	input: ContactInput,
-	accessKey: string,
+	formCode: string,
 	subject: string,
-	captcha: string,
+	locale: Locale,
+	honeypot = "",
 	fetcher: typeof fetch = fetch,
 ): Promise<void> {
 	const fields = contactSchema.assert(input);
-	accessKeySchema.assert(accessKey);
-	type("string > 0").assert(captcha);
-	const response = await fetcher("https://api.web3forms.com/submit", {
+	formCodeSchema.assert(formCode);
+	const body = new FormData();
+	for (const [key, value] of Object.entries(fields)) body.set(key, value);
+	body.set("_subject", subject);
+	body.set("_lang", locale);
+	body.set("_gotcha", honeypot);
+	const response = await fetcher(`https://form.taxi/s/${formCode}`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json", Accept: "application/json" },
-		body: JSON.stringify({
-			...fields,
-			access_key: accessKey,
-			subject,
-			from_name: "dio motion.",
-			"h-captcha-response": captcha,
-		}),
+		headers: { Accept: "application/json" },
+		body,
 		signal: AbortSignal.timeout(15000),
 	});
 	const result: unknown = await response.json();
-	if (!response.ok || !responseSchema.assert(result).success) {
+	if (response.status !== 200 || !responseSchema.assert(result).success) {
 		throw new Error("Contact submission failed");
 	}
 }
