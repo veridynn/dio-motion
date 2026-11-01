@@ -154,6 +154,47 @@ for (const [locale, heading, lead, submit] of [
 		!hero.includes("Charlottenburg"),
 		"The footer tagline does not replace the hero tagline",
 	);
+	const aboutId = locale === "de" ? "ueber-mich" : "about";
+	const about = html.match(
+		new RegExp(`<section\\b[^>]*id="${aboutId}"[^>]*>(.*?)<\\/section>`, "s"),
+	)?.[1];
+	const prefix = locale === "de" ? "Bewegung als" : "Movement as";
+	const words =
+		locale === "de"
+			? ["Instinkt.", "Studium.", "Handwerk."]
+			: ["instinct.", "study.", "craft."];
+	assert.ok(
+		about?.includes(`aria-label="${prefix} ${words.join(" ")}"`),
+		"The complete About heading is available once to assistive technology",
+	);
+	assert.match(
+		about,
+		/<span[^>]*class="visual-heading[^"]*"[^>]*aria-hidden="true"/,
+		"Animated words do not generate repeated screen-reader announcements",
+	);
+	const visualHeading = about.match(
+		/<span[^>]*class="prefix[^"]*"[^>]*>(.*?)<\/span>/s,
+	)?.[1];
+	assert.equal(
+		visualHeading,
+		prefix,
+		"The visual prefix is fixed and singular",
+	);
+	const renderedWords = [
+		...about.matchAll(/<span[^>]*class="word\b[^"]*"[^>]*>(.*?)<\/span>/gs),
+	].map(([, word]) => word);
+	assert.deepEqual(
+		renderedWords,
+		words,
+		"The three suffixes retain their intended order",
+	);
+	assert.match(
+		about,
+		new RegExp(
+			`<button[^>]*type="button"[^>]*>[\\s\\S]*?${locale === "de" ? "Animation anhalten" : "Pause animation"}[\\s\\S]*?<\\/button>`,
+		),
+		"Automatic motion has a localised native pause control",
+	);
 	assert.ok(
 		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),
 	);

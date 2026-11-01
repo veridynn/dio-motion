@@ -20,6 +20,12 @@ milliseconds required by the Web Animations API. External-link icons fade and gr
 on desktop hover or keyboard focus; mobile and tablet keep them static. Reduced
 motion removes transitions and displacement.
 
+[AboutHeading.svelte](../src/components/AboutHeading.svelte) keeps one fixed prefix
+and cycles its three suffixes downwards using the shared word-duration token.
+The pause control freezes the current frame. Screen readers receive one complete
+static heading; reduced motion and no JavaScript display all three words without
+animation. Keep the suffix area wide enough for the longest word to avoid shifts.
+
 - Fixed-navigation height feeds page offsets, anchor margins, and usable viewport
   height. Keep its calculation and breakpoint aligned with
   [Navigation.svelte](../src/components/Navigation.svelte), or anchors land behind it.

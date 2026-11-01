@@ -78,7 +78,10 @@ export const copy = {
 				"Für einen definierten Zeitraum, mit klarem Rahmen.",
 			],
 		],
-		aboutHeading: ["Bewegung als", "Instinkt. Studium. Handwerk."],
+		aboutHeading: "Bewegung als",
+		aboutWords: ["Instinkt.", "Studium.", "Handwerk."],
+		pauseMotion: "Animation anhalten",
+		resumeMotion: "Animation fortsetzen",
 		aboutLead: [
 			"Was sich vertieft, ist der Anspruch.",
 			"Präziser. Ruhiger. Konsequenter.",
@@ -157,7 +160,10 @@ export const copy = {
 			["Open Block", "Training when you need it, without a fixed schedule."],
 			["Focused Block", "For a defined period, with a clear scope."],
 		],
-		aboutHeading: ["Movement as", "instinct. study. craft."],
+		aboutHeading: "Movement as",
+		aboutWords: ["instinct.", "study.", "craft."],
+		pauseMotion: "Pause animation",
+		resumeMotion: "Resume animation",
 		aboutLead: [
 			"The standard keeps rising.",
 			"More precise. More considered. Steadier.",
