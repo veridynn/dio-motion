@@ -242,9 +242,16 @@
 				<span>{errors.message ? t.messageError : ""}</span>
 			</p>
 		</div>
-		<Button.Root class="btn contact-submit" type="submit" disabled={busy}
-			>{busy ? t.sending : t.sendMessage}</Button.Root
-		>
+		<div class="form-actions">
+			<p class="form-help">
+				{t.directEmail}<br>
+				<a class="text-link" href={emailHref}>{emailAddress}</a>
+			</p>
+
+			<Button.Root class="btn contact-submit" type="submit" disabled={busy}
+				>{busy ? t.sending : t.sendMessage}</Button.Root
+			>
+		</div>
 	</fieldset>
 </form>
 <div class="form-status" role="status" aria-live="polite" aria-atomic="true">
@@ -258,10 +265,6 @@
 		</p>
 	{/if}
 </div>
-<p class="form-help">
-	{t.directEmail}<br>
-	<a class="text-link" href={emailHref}>{emailAddress}</a>
-</p>
 
 <style>
 	form {
@@ -350,24 +353,24 @@
 		);
 	}
 
+	.form-actions {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--space-sm);
+		margin-top: var(--space-xs);
+	}
 	:global(.contact-submit) {
 		display: flex;
-		width: 100%;
 		min-block-size: var(--control-height-sm);
-		padding-block: 0.5rem;
-		margin-top: var(--space-xs);
-		margin-inline-start: auto;
+		padding: 0.5rem var(--space-sm);
+
 		background: var(--ink);
 		color: var(--ivory);
 	}
 	:global(.contact-submit:hover) {
 		background: var(--graphit);
 		color: var(--ivory);
-	}
-	@media (min-width: 861px) {
-		:global(.contact-submit) {
-			width: fit-content;
-		}
 	}
 	fieldset {
 		border: 0;
@@ -376,7 +379,8 @@
 		min-width: 0;
 	}
 	.form-help {
-		margin-top: var(--space-md);
+		margin: 0;
+		overflow-wrap: anywhere;
 		font-size: var(--fs-sm);
 		line-height: 1.6;
 		color: var(--asche);
