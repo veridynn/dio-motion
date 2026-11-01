@@ -188,12 +188,10 @@ for (const [locale, heading, lead, submit] of [
 		words,
 		"The three suffixes retain their intended order",
 	);
-	assert.match(
+	assert.doesNotMatch(
 		about,
-		new RegExp(
-			`<button[^>]*type="button"[^>]*>[\\s\\S]*?${locale === "de" ? "Animation anhalten" : "Pause animation"}[\\s\\S]*?<\\/button>`,
-		),
-		"Automatic motion has a localised native pause control",
+		/<button\b/,
+		"About heading has no animation button",
 	);
 	assert.ok(
 		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),

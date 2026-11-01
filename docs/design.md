@@ -22,7 +22,7 @@ motion removes transitions and displacement.
 
 [AboutHeading.svelte](../src/components/AboutHeading.svelte) keeps one fixed prefix
 and cycles its three suffixes downwards using the shared word-duration token.
-The pause control freezes the current frame. Screen readers receive one complete
+Screen readers receive one complete
 static heading; reduced motion and no JavaScript display all three words without
 animation. Keep the suffix area wide enough for the longest word to avoid shifts.
 
