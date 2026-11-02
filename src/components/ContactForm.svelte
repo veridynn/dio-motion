@@ -243,14 +243,13 @@
 			</p>
 		</div>
 		<div class="form-actions">
+			<Button.Root class="btn contact-submit" type="submit" disabled={busy}
+				>{busy ? t.sending : t.sendMessage}</Button.Root
+			>
 			<p class="form-help">
 				{t.directEmail}<br>
 				<a class="text-link" href={emailHref}>{emailAddress}</a>
 			</p>
-
-			<Button.Root class="btn contact-submit" type="submit" disabled={busy}
-				>{busy ? t.sending : t.sendMessage}</Button.Root
-			>
 		</div>
 	</fieldset>
 </form>
@@ -355,12 +354,14 @@
 
 	.form-actions {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "submit" "email";
 		align-items: center;
 		gap: var(--space-sm);
 		margin-top: var(--space-xs);
 	}
 	:global(.contact-submit) {
+		grid-area: submit;
 		display: flex;
 		min-block-size: var(--control-height-sm);
 		padding: 0.5rem var(--space-sm);
@@ -372,6 +373,12 @@
 		background: var(--graphit);
 		color: var(--ivory);
 	}
+	@media (min-width: 861px) {
+		.form-actions {
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-areas: "email submit";
+		}
+	}
 	fieldset {
 		border: 0;
 		padding: 0;
@@ -379,6 +386,7 @@
 		min-width: 0;
 	}
 	.form-help {
+		grid-area: email;
 		margin: 0;
 		overflow-wrap: anywhere;
 		font-size: var(--fs-sm);

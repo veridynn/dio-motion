@@ -33,6 +33,10 @@ smaller than the input text. The message starts at one line and grows to the
 existing eight-line limit before scrolling internally; native `field-sizing`
 handles this where supported, with a JavaScript measurement fallback.
 
+Contact actions stack at narrow widths: the full-width submit button comes first,
+followed by the full-width email hint. From 861px, the email hint sits on the left
+and the submit button on the right in one row.
+
 The contact entrance reserves its final layout before revealing the form. On
 desktop the introduction starts centred and moves left; on narrow screens it
 stays above the form. Reveal when the introduction reaches the viewport, once.
