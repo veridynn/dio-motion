@@ -368,6 +368,20 @@
 		line-height: 1.6;
 		color: var(--graphit);
 	}
+	.form-help a {
+		display: inline-block;
+		/* The tap area reaches 44px without moving the lines apart. */
+		padding: 0.6875rem 0;
+		margin: -0.6875rem 0;
+		transition:
+			color var(--motion-duration-link) var(--motion-ease),
+			transform var(--motion-duration-link) ease-out;
+	}
+	@media (hover: hover) {
+		.form-help a:hover {
+			transform: scale(1.03);
+		}
+	}
 	.field-error {
 		display: grid;
 		min-block-size: 1lh;
