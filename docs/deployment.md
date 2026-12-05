@@ -7,6 +7,7 @@ change or release; repository files do not prove they are applied.
 
 | Setting | Required value |
 | --- | --- |
+| Cloudflare account | The product owner's; the maintainer is a member and connects the repository |
 | Pages project | `dio-motion`, using native Git integration with `veridynn/dio-motion` |
 | Production branch | `prod` |
 | Preview branches | All branches; native previews exclude fork PRs |
@@ -23,8 +24,36 @@ Review a successful deployment's immutable
 `https://<deployment-hash>.dio-motion.pages.dev` URL. Pages assigns that hash;
 it is not the Git SHA. Keep the reviewed deployment available.
 
+Cloudflare allows a repository in Pages projects of
+[one account only](https://developers.cloudflare.com/pages/configuration/git-integration/troubleshooting/).
+To move the project to another account, delete the old project first; its
+previews stop working.
+
 Attaching `diomotion.com`, changing DNS, or launching the live domain needs separate
 explicit authorization; a `pages.dev` release does not grant it.
+
+## Domain
+
+`diomotion.com` is registered at IONOS and stays there. Its DNS zone is on the
+product owner's Cloudflare account. Every DNS change needs the product owner's
+go-ahead and must keep the Google mail records unchanged:
+
+| Record | Value |
+| --- | --- |
+| `MX diomotion.com` | `1 smtp.google.com` |
+| `TXT diomotion.com` | `v=spf1 include:_spf.google.com ~all` and the `google-site-verification` value |
+| `TXT google._domainkey.diomotion.com` | Google's DKIM key |
+| `TXT _dmarc.diomotion.com` | `v=DMARC1; p=none` |
+
+To launch the domain:
+
+1. Attach `diomotion.com` and `www.diomotion.com` as custom domains of the Pages
+   project. This replaces the apex `A`/`AAAA` records that point to IONOS.
+2. Redirect `www.diomotion.com/*` to `https://diomotion.com/*` with a 301 Bulk
+   Redirect that keeps path and query. A Pages `_redirects` file cannot redirect
+   [between hostnames](https://developers.cloudflare.com/pages/configuration/redirects/).
+3. Check that the mail records are unchanged, send a test mail, and open `/` and
+   `/en/` on both hostnames.
 
 ## GitHub deployment sidebar
 
