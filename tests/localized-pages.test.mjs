@@ -143,7 +143,7 @@ for (const [locale, heading, lead, submit] of [
 					"Für einen definierten Zeitraum, mit klarem Rahmen.",
 					"Personal Training ist Maßarbeit.",
 					"Bereit, wenn du es bist.",
-					"Ich melde mich innerhalb eines Tages.",
+					"Schreib mir, worum es geht. Ich melde mich.",
 					"Persönliches Training in Berlin-Charlottenburg",
 				]
 			: [
@@ -154,7 +154,7 @@ for (const [locale, heading, lead, submit] of [
 					"Focused block",
 					"Personal training is tailored to you.",
 					"Ready when you are.",
-					"I’ll get back to you within a day.",
+					"Tell me about your goals. I’ll get back to you.",
 					"Let’s talk",
 					"Personal training in Berlin-Charlottenburg",
 				];
@@ -279,6 +279,20 @@ for (const [locale, heading, lead, submit] of [
 		"Without JavaScript the form is visible and operable",
 	);
 	assert.ok(contact.includes(lead), "Contact introduction is translated");
+	assert.equal(
+		contact
+			.match(/<p[^>]*class="lead[^"]*"[^>]*>(.*?)<\/p>/s)?.[1]
+			.replace(/<!--.*?-->/gs, "")
+			.trim(),
+		locale === "de"
+			? "Schreib mir, worum es geht. Ich melde mich."
+			: "Tell me about your goals. I’ll get back to you.",
+		"The contact introduction promises no response time",
+	);
+	assert.ok(
+		contact.indexOf('type="submit"') < contact.indexOf('href="mailto:'),
+		"The direct email note follows the send button",
+	);
 	assert.ok(contact.includes(submit), "Form button is translated");
 	for (const [field, id, label] of [
 		["name", "name", "Name"],
@@ -290,8 +304,12 @@ for (const [locale, heading, lead, submit] of [
 		)?.[0];
 		assert.ok(input?.includes(`id="${id}"`));
 		assert.ok(
-			input.includes('placeholder=" "'),
-			"Floating labels have a blank placeholder hook",
+			!input.includes("placeholder"),
+			"Fields carry no placeholder: the label stands above the field",
+		);
+		assert.ok(
+			contact.indexOf(`for="${id}"`) < contact.indexOf(input),
+			"Each label precedes its field",
 		);
 		const renderedLabel = contact.match(
 			new RegExp(`<label\\b[^>]*for="${id}"[^>]*>(.*?)<\\/label>`, "s"),

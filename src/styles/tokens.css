@@ -24,6 +24,9 @@
 	--fs-meta: 0.875rem;
 	--fs-label: 0.6875rem;
 	--fs-wordmark: 1.0625rem;
+	/* Manrope's x-height and cap-height per 1em, for aligning across sizes. */
+	--x-height: 0.54;
+	--cap-height: 0.72;
 
 	/* Fluid spacing: mobile minima at 400px, desktop maxima at 1280px. */
 	--space-xs: clamp(0.5rem, 0.3864rem + 0.4545vw, 0.75rem);

@@ -183,7 +183,6 @@
 				type="text"
 				bind:value={name}
 				autocomplete="name"
-				placeholder=" "
 				maxlength="100"
 				onblur={(event) => validateField("name", event.currentTarget)}
 				oninput={(event) => handleInput("name", event)}
@@ -200,7 +199,6 @@
 				type="email"
 				bind:value={email}
 				autocomplete="email"
-				placeholder=" "
 				maxlength="254"
 				onblur={(event) => validateField("email", event.currentTarget)}
 				oninput={(event) => handleInput("email", event)}
@@ -223,7 +221,6 @@
 				bind:value={message}
 				bind:this={messageInput}
 				maxlength="5000"
-				placeholder=" "
 				onblur={(event) => validateField("message", event.currentTarget)}
 				oninput={(event) => handleInput("message", event)}
 				onbeforeinput={checkLimit}
@@ -238,7 +235,7 @@
 		</div>
 		<div class="form-actions">
 			<Button.Root class="btn contact-submit" type="submit" disabled={busy}
-				>{busy ? t.sending : t.sendMessage}</Button.Root
+				>{t.sendMessage}</Button.Root
 			>
 			<p class="form-help">
 				{t.directEmail}<br>
@@ -261,35 +258,24 @@
 
 <style>
 	form {
-		--control-gap: 0.25rem;
-	}
-	.field {
-		position: relative;
-		padding-block-start: 1.25rem;
+		--error-gap: 0.25rem;
+		--error-line: calc(var(--fs-meta) * 1.6);
+		/* The error slot is always there, so it counts into the distances. */
+		--error-slot: calc(var(--error-gap) + var(--error-line));
 	}
 	.field + .field {
-		margin-top: var(--space-xs);
+		margin-top: calc(2rem - var(--error-slot));
 	}
 	:global(.contact-label) {
-		position: absolute;
-		inset-block-start: 1.25rem;
-		inset-inline-start: 0;
-		display: inline-flex;
-		gap: 0.35em;
-		font-weight: 400;
-		font-size: var(--fs-meta);
+		display: flex;
+		gap: 0.5em;
+		margin-bottom: 0.75rem;
+		font-size: var(--fs-label);
+		font-weight: 600;
 		line-height: 1.5;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
 		color: var(--graphit);
-		transform: translateY(0.625rem);
-		transform-origin: left top;
-		transition: transform var(--motion-duration-normal) var(--motion-ease-out);
-	}
-	.field:focus-within :global(.contact-label),
-	.field:has(:is(input, textarea):not(:placeholder-shown))
-		:global(.contact-label),
-	.field:has(input:autofill) :global(.contact-label),
-	.field:has(input:-webkit-autofill) :global(.contact-label) {
-		transform: translateY(-1rem) scale(0.9);
 	}
 	.optional {
 		font-weight: 400;
@@ -298,45 +284,41 @@
 	}
 	input,
 	textarea {
-		--field-padding-block: 0.375em;
+		--field-padding-block: 0.625rem;
 		--field-border-width: 1px;
 		display: block;
 		width: 100%;
-		min-height: var(--control-height-sm);
 		font-family: var(--font);
 		font-size: var(--fs-body);
 		font-weight: 400;
-		line-height: 1.5;
+		line-height: 1.6;
 		color: var(--ink);
 		background: transparent;
 		border: 0;
 		border-bottom: var(--field-border-width) solid var(--linie);
 		border-radius: 0;
 		padding: var(--field-padding-block) 0;
-		transition: border-color var(--motion-duration-normal) var(--motion-ease);
+		transition: border-color var(--motion-duration-link) var(--motion-ease);
 	}
-	input:focus,
-	textarea:focus {
-		border-bottom-color: var(--ink);
-	}
-	:is(input, textarea):focus-visible {
+	/* The underline doubles to 2px: the field's own focus mark. */
+	:is(input, textarea):focus {
 		outline: none;
-		box-shadow: 0 1px 0 var(--ink);
+		border-bottom-color: var(--akzent);
+		box-shadow: 0 1px 0 var(--akzent);
 	}
 	:is(input, textarea)[aria-invalid="true"] {
 		border-bottom-color: var(--error);
 		box-shadow: 0 1px 0 var(--error);
 	}
-	:is(input, textarea)::placeholder {
-		color: transparent;
-	}
 	textarea {
 		field-sizing: content;
 		resize: none;
 		overflow-y: auto;
-		min-height: max(
-			var(--control-height-sm),
-			calc(1lh + 2 * var(--field-padding-block) + var(--field-border-width))
+		min-height: calc(
+			1lh +
+			2 *
+			var(--field-padding-block) +
+			var(--field-border-width)
 		);
 		max-height: calc(
 			8lh +
@@ -345,60 +327,39 @@
 			var(--field-border-width)
 		);
 	}
-
-	.form-actions {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: "submit" "email";
-		align-items: center;
-		gap: var(--space-sm);
-		margin-top: var(--space-xs);
-	}
-	:global(.contact-submit) {
-		grid-area: submit;
-		display: flex;
-		min-block-size: var(--control-height-sm);
-		padding: 0.5rem var(--space-sm);
-
-		background: var(--ink);
-		color: var(--putz);
-	}
-	:global(.contact-submit:hover) {
-		background: var(--graphit);
-		color: var(--putz);
-	}
-	@media (min-width: 861px) {
-		.form-actions {
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: "email submit";
-		}
-	}
 	fieldset {
 		border: 0;
 		padding: 0;
 		margin: 0;
 		min-width: 0;
 	}
+	.form-actions {
+		margin-top: calc(3.5rem - var(--error-slot));
+	}
+	:global(.contact-submit) {
+		display: flex;
+		width: 100%;
+	}
+	:global(.contact-submit:disabled) {
+		opacity: 0.5;
+		pointer-events: none;
+	}
+	@media (min-width: 861px) {
+		:global(.contact-submit) {
+			display: inline-flex;
+			width: auto;
+		}
+	}
 	.form-help {
-		grid-area: email;
-		margin: 0;
+		margin: clamp(3.5rem, 8vh, 5rem) 0 0;
 		overflow-wrap: anywhere;
 		font-size: var(--fs-meta);
 		line-height: 1.6;
 		color: var(--graphit);
 	}
-	.form-help a,
-	.form-status a {
-		color: inherit;
-		text-underline-offset: 0.2em;
-	}
-	:global(.contact-submit:disabled) {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
 	.field-error,
 	.form-status {
-		margin-top: var(--control-gap);
+		margin-top: var(--error-gap);
 		font-size: var(--fs-meta);
 		line-height: 1.6;
 		color: var(--graphit);
