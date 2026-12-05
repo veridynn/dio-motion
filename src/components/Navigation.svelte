@@ -42,9 +42,7 @@
 	<a class="wordmark" href={routes.home[locale]}>dio motion.</a>
 	<div class="nav__actions">
 		{#if page === "home"}
-			<a class="btn btn--sm btn--light" href={routes.contact[locale]}
-				>{t.cta}</a
-			>
+			<a class="btn btn--sm" href={routes.contact[locale]}>{t.cta}</a>
 		{/if}
 		<LanguageSwitch {locale} {page} />
 	</div>
@@ -85,15 +83,6 @@
 	.nav.is-scrolled .wordmark {
 		color: var(--ink);
 	}
-	.nav.is-scrolled :global(.btn--light) {
-		color: var(--ink);
-		background: color-mix(in srgb, var(--ink) 8%, transparent);
-	}
-	.nav.is-scrolled :global(.btn--light:hover) {
-		background: var(--ink);
-		color: var(--putz);
-	}
-
 	.nav .btn {
 		display: none;
 	}

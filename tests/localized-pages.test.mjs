@@ -64,6 +64,43 @@ function checkVersion(html, locale) {
 	else assert.ok(!footer.includes("Vorschau") && !footer.includes("Preview"));
 }
 
+function checkLanguageToggle(html, locale, target) {
+	const other = locale === "de" ? "en" : "de";
+	const toggles = [
+		...html.matchAll(
+			/<a\b([^>]*class="language-toggle[^"]*"[^>]*)>(.*?)<\/a>/gs,
+		),
+	];
+	assert.equal(toggles.length, 1, "One language toggle per page");
+	const [, attributes, content] = toggles[0];
+	assert.ok(
+		attributes.includes(`href="${target}"`),
+		"The toggle is a plain link to the same page in the other language",
+	);
+	assert.ok(attributes.includes(`hreflang="${other}"`));
+	assert.ok(
+		attributes.includes(`lang="${other}"`),
+		"The other language's name is marked up in that language",
+	);
+	assert.equal(
+		content
+			.replace(/<svg\b.*?<\/svg>/s, "")
+			.replace(/<!--.*?-->/gs, "")
+			.trim(),
+		other === "en" ? "English" : "Deutsch",
+		"The toggle names the other language in its own words",
+	);
+	assert.match(
+		content,
+		/<svg[^>]*aria-hidden="true"/,
+		"The language icon is decorative",
+	);
+	assert.ok(
+		!/role="combobox"|<noscript/.test(html),
+		"No dropdown and no separate no-JavaScript fallback remain",
+	);
+}
+
 for (const [locale, heading, lead, submit] of [
 	[
 		"de",
@@ -83,33 +120,7 @@ for (const [locale, heading, lead, submit] of [
 	const html = readFileSync(`dist${home}index.html`, "utf8");
 	checkVersion(html, locale);
 	assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
-	const languageTrigger = html.match(
-		/<button\b[^>]*id="language-trigger"[^>]*>/,
-	)?.[0];
-	assert.ok(
-		languageTrigger?.includes('aria-haspopup="listbox"'),
-		"Language control opens a selection list",
-	);
-	assert.ok(
-		languageTrigger.includes('role="combobox"'),
-		"Language selection exposes a combobox role",
-	);
-	assert.ok(
-		languageTrigger.includes(
-			`aria-label="${locale === "de" ? "Deutsch — Sprachauswahl" : "English — Language selection"}"`,
-		),
-		"Language control name includes the visible language",
-	);
-	assert.ok(
-		languageTrigger.includes('aria-describedby="language-selection-status"'),
-		"Language control describes the current selection",
-	);
-	assert.match(
-		html,
-		new RegExp(
-			`id="language-selection-status"[^>]*>${locale === "de" ? "Deutsch ausgewählt" : "English selected"}</span>`,
-		),
-	);
+	checkLanguageToggle(html, locale, locale === "de" ? "/en/" : "/");
 	assert.ok(html.includes(heading), `${locale} has a translated heading`);
 	const approvedCopy =
 		locale === "de"
@@ -207,13 +218,6 @@ for (const [locale, heading, lead, submit] of [
 	}
 	assert.ok(
 		html.includes('hreflang="x-default" href="https://diomotion.com/"'),
-	);
-	const fallback = locale === "de" ? "/en/" : "/";
-	assert.ok(
-		html
-			.match(/<noscript[^>]*>.*?<\/noscript>/s)?.[0]
-			.includes(`href="${fallback}"`),
-		"Language switching has a no-JS fallback",
 	);
 	assert.ok(
 		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*client="load"/.test(
@@ -376,7 +380,7 @@ for (const [locale, heading, lead, submit] of [
 		"No old internal contact links",
 	);
 	for (const [, href] of html
-		.replace(/<noscript[^>]*>.*?<\/noscript>/gs, "")
+		.replace(/<a\b[^>]*class="language-toggle[^"]*"[^>]*>/, "")
 		.matchAll(/href="(\/(?!\/)[^"#?]*)/g)) {
 		const target = href.replace(/\/$/, "");
 		if (/\.[a-z0-9]+$/.test(target)) continue;
@@ -415,12 +419,7 @@ for (const [de, en, deHeading, enHeading] of [
 		);
 		assert.ok(html.includes(`hreflang="de" href="https://diomotion.com${de}"`));
 		assert.ok(html.includes(`hreflang="en" href="https://diomotion.com${en}"`));
-		assert.ok(
-			html
-				.match(/<noscript[^>]*>.*?<\/noscript>/s)?.[0]
-				.includes(`href="${alternate}"`),
-			"Legal language fallback stays on the corresponding page",
-		);
+		checkLanguageToggle(html, locale, alternate);
 		for (const page of [html, home]) {
 			assert.ok(
 				page

@@ -1,29 +1,25 @@
 <script lang="ts">
 	import { navigate } from "astro:transitions/client";
-	import { Select } from "bits-ui";
-	import { onMount } from "svelte";
-	import {
-		copy,
-		type Locale,
-		localizeHash,
-		type Page,
-		routes,
-	} from "../lib/i18n";
+	import languagesIcon from "../assets/icons/languages.svg?raw";
+	import { type Locale, localizeHash, type Page, routes } from "../lib/i18n";
 
 	let { locale, page }: { locale: Locale; page: Page } = $props();
-	const languages = [
-		{ value: "de", label: "Deutsch" },
-		{ value: "en", label: "English" },
-	];
-	let ready = $state(false);
-	let open = $state(false);
-	onMount(() => {
-		ready = true;
-	});
+	const names = { de: "Deutsch", en: "English" };
+	const other = $derived<Locale>(locale === "de" ? "en" : "de");
 
-	async function switchLanguage(next: string) {
-		if (next !== "de" && next !== "en") return;
-		if (next === locale) return;
+	async function switchLanguage(
+		event: MouseEvent & { currentTarget: HTMLAnchorElement },
+	) {
+		if (
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey
+		)
+			return;
+		event.preventDefault();
+		const toggle = event.currentTarget;
 		const { scrollX: left, scrollY: top } = window;
 		const restoreScroll = () =>
 			window.scrollTo({ left, top, behavior: "instant" });
@@ -32,138 +28,62 @@
 		});
 		try {
 			await navigate(
-				routes[page][next] +
+				routes[page][other] +
 					location.search +
-					localizeHash(location.hash, next),
+					localizeHash(location.hash, other),
 			);
 			// Persisted translated content can settle after the page swap.
 			await new Promise<void>((resolve) => {
 				requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
 			});
 			restoreScroll();
-			document
-				.getElementById("language-trigger")
-				?.focus({ preventScroll: true });
+			toggle.focus({ preventScroll: true });
 		} finally {
 			document.removeEventListener("astro:after-swap", restoreScroll);
 		}
 	}
 </script>
 
-<Select.Root
-	type="single"
-	bind:open
-	value={locale}
-	items={languages}
-	disabled={!ready}
-	onValueChange={switchLanguage}
+<!-- One link to the other language, named in that language: it also works
+     without JavaScript. -->
+<a
+	class="language-toggle"
+	href={routes[page][other]}
+	hreflang={other}
+	lang={other}
+	onclick={switchLanguage}
 >
-	<Select.Trigger
-		id="language-trigger"
-		role="combobox"
-		aria-expanded={open}
-		aria-controls={open ? "language-options" : undefined}
-		class={`btn btn--sm language-trigger${page === "home" ? " btn--light" : ""}`}
-		aria-label={`${locale === "de" ? "Deutsch" : "English"} — ${copy[locale].language}`}
-		aria-describedby="language-selection-status"
-	>
-		<span class="language-label" lang="de" aria-hidden={locale !== "de"}
-			>Deutsch</span
-		>
-		<span class="language-label" lang="en" aria-hidden={locale !== "en"}
-			>English</span
-		>
-	</Select.Trigger>
-	<!-- Keep content inside the persisted navigation island across Astro page swaps. -->
-	<Select.Content
-		id="language-options"
-		class="language-menu"
-		aria-label={copy[locale].language}
-		sideOffset={8}
-		align="end"
-		preventScroll={false}
-	>
-		{#each languages as language (language.value)}
-			<Select.Item
-				value={language.value}
-				label={language.label}
-				class="language-option"
-			>
-				{#snippet children({
-					selected,
-				})}
-					<span lang={language.value}>{language.label}</span>
-					<span aria-hidden="true">{selected ? "✓" : ""}</span>
-				{/snippet}
-			</Select.Item>
-		{/each}
-	</Select.Content>
-</Select.Root>
-<span id="language-selection-status" class="language-status"
-	>{copy[locale].languageSelected}</span
->
-<noscript>
-	<a
-		href={routes[page][locale === "de" ? "en" : "de"]}
-		lang={locale === "de" ? "en" : "de"}
-	>
-		{locale === "de" ? "English" : "Deutsch"}
-	</a>
-</noscript>
+	{@html languagesIcon}
+	{names[other]}
+</a>
 
 <style>
-	:global(.language-trigger) {
-		display: inline-grid;
-	}
-	.language-label {
-		grid-area: 1 / 1;
-	}
-	.language-label[aria-hidden="true"] {
-		visibility: hidden;
-	}
-	:global(.language-menu) {
-		z-index: 100;
-		min-width: 10rem;
-		padding: 0.375rem;
-		border: 1px solid var(--linie);
-		background: var(--putz);
-		color: var(--ink);
-		border-radius: var(--squircle-radius);
-		box-shadow: 0 8px 24px rgba(25, 23, 20, 0.12);
-		font-family: var(--font);
-		font-size: var(--control-font-size);
-		line-height: var(--control-line-height);
-	}
-	:global(.language-option) {
-		display: flex;
+	.language-toggle {
+		display: inline-flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--control-gap);
-		min-height: var(--control-height-sm);
-		padding: 0.625rem var(--control-padding-x-sm);
-		cursor: pointer;
-		border-radius: calc(var(--squircle-radius) - 0.375rem);
-	}
-	:global(.language-option[data-highlighted]) {
-		background: var(--platte-hell);
-		outline: 2px solid var(--graphit);
-		outline-offset: -2px;
-	}
-	:global(.language-option[data-selected]) {
+		gap: 0.5em;
+		min-block-size: var(--control-height-sm);
 		font-weight: 600;
+		font-size: var(--fs-label);
+		line-height: 1;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--graphit);
+		transition:
+			color var(--motion-duration-link) var(--motion-ease),
+			transform var(--motion-duration-link) ease-out;
 	}
-	.language-status {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-		border: 0;
+	.language-toggle :global(svg) {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		flex-shrink: 0;
+		stroke-width: 1.5;
 	}
-	noscript a {
-		color: inherit;
+	@media (hover: hover) {
+		.language-toggle:hover {
+			color: var(--akzent);
+			transform: scale(1.03);
+		}
 	}
 </style>

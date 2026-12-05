@@ -53,7 +53,9 @@
 	--control-padding-x: var(--space-lg);
 	--control-padding-x-sm: var(--space-md);
 	--motion-duration-fast: 160ms;
+	--motion-duration-press: 100ms;
 	--motion-duration-normal: 240ms;
+	--motion-duration-link: 300ms;
 	--motion-duration-slow: 500ms;
 	--motion-duration-reveal: 800ms;
 	--motion-duration-word: 3s;

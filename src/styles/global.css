@@ -64,36 +64,62 @@ em {
 	font-weight: bolder;
 }
 
+/* Buttons are small slabs: a lighter surface with a small shadow that fills
+   with oxblood. */
 .btn {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--control-gap);
-	min-block-size: var(--control-height);
-	min-inline-size: var(--control-height-sm);
 	max-inline-size: 100%;
 	font-family: var(--font);
 	font-weight: 600;
-	letter-spacing: 0.02em;
-	font-size: var(--control-font-size);
-	line-height: var(--control-line-height);
-	padding: 0.75rem var(--control-padding-x);
+	font-size: 0.75rem;
+	line-height: 1;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
 	text-align: center;
-	border: 1px solid transparent;
+	text-decoration: none;
+	padding: 1rem 2rem;
+	border: 1px solid var(--akzent);
 	border-radius: var(--squircle-radius);
 	corner-shape: squircle;
-	color: var(--ink);
-	background: color-mix(in srgb, var(--ink) 8%, transparent);
-	text-decoration: none;
+	color: var(--akzent);
+	background-color: var(--platte-hell);
+	box-shadow:
+		0 1px 2px rgba(25, 23, 20, 0.14),
+		0 8px 18px -8px rgba(25, 23, 20, 0.3);
 	cursor: pointer;
 	transition:
-		background-color var(--motion-duration-fast) var(--motion-ease),
-		color var(--motion-duration-fast) var(--motion-ease),
-		border-color var(--motion-duration-fast) var(--motion-ease);
+		background-color var(--motion-duration-slow) var(--motion-ease),
+		color var(--motion-duration-slow) var(--motion-ease),
+		box-shadow var(--motion-duration-press) ease-out,
+		transform var(--motion-duration-press) ease-out;
 }
-.btn:hover {
-	background: var(--ink);
+/* Pressed: the slab gives way at once, on touch-down. */
+.btn:active {
+	background-color: var(--akzent);
 	color: var(--putz);
+	box-shadow: 0 1px 1px rgba(25, 23, 20, 0.18);
+	transform: scale(0.97);
+	transition-duration: var(--motion-duration-press);
+}
+@media (hover: hover) {
+	.btn:hover {
+		background-color: var(--akzent);
+		color: var(--putz);
+	}
+}
+/* 37px high: the invisible pad brings the tap area above 44px. */
+.btn--sm {
+	padding: 0.75rem 1.5rem;
+	font-size: var(--fs-label);
+	white-space: nowrap;
+}
+.btn--sm::after {
+	content: "";
+	position: absolute;
+	inset: -6px;
 }
 
 img,
@@ -102,32 +128,26 @@ picture {
 	corner-shape: squircle;
 }
 
-.contact :is(input, textarea),
-.language-menu,
-.language-option {
+.contact :is(input, textarea) {
 	corner-shape: squircle;
 }
 .btn.contact-shortcut {
 	corner-shape: round;
 }
 
-.btn--sm {
-	min-block-size: var(--control-height-sm);
-	padding: 0.625rem var(--control-padding-x-sm);
-}
-
-.btn--light {
-	color: var(--putz);
-	background: color-mix(in srgb, var(--putz) 12%, transparent);
-}
-.btn--light:hover {
-	background: var(--putz);
-	color: var(--ink);
-}
-
+/* Inline link on the light wall. */
 .text-link {
+	color: var(--graphit);
 	text-decoration: underline;
-	text-underline-offset: 0.2em;
+	text-decoration-color: var(--linie);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.3em;
+	transition: color var(--motion-duration-link) var(--motion-ease);
+}
+@media (hover: hover) {
+	.text-link:hover {
+		color: var(--akzent);
+	}
 }
 .icon {
 	display: inline-block;
@@ -142,19 +162,12 @@ picture {
 	vertical-align: middle;
 }
 @media (min-width: 861px) and (hover: hover) and (pointer: fine) {
-	.text-link {
-		text-decoration: none;
-	}
 	.text-link [data-icon="external-link"] {
 		opacity: 0;
 		transform: scale(var(--motion-scale-icon));
 		transition:
 			opacity var(--motion-duration-fast) var(--motion-ease-out),
 			transform var(--motion-duration-fast) var(--motion-ease-out);
-	}
-	.text-link:hover,
-	.text-link:focus-visible {
-		text-decoration: underline;
 	}
 	.text-link:hover [data-icon="external-link"],
 	.text-link:focus-visible [data-icon="external-link"] {
