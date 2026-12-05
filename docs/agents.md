@@ -7,9 +7,9 @@ and feeds a private live dashboard.
 
 ## Roles
 
-- **Maintainer (`@veridynn`):** approves every plan, answers every question,
-  reviews and merges every pull request into `dev`. All technical decisions
-  go here.
+- **Maintainer (`@veridynn`):** approves every plan and answers every
+  question. All technical decisions go here. The coordinator merges finished
+  pull requests into `dev` for them ([each tick](#each-tick-and-session-note)).
 - **Product owner (`@diomotion`):** approves the product, not the technology.
   He decides on legal texts and on the website's visible UI and copy, and
   approves releases on the preview before deployment to `prod`
@@ -24,8 +24,9 @@ defaults where they conflict.
 
 These apply to every agent, including the coordinator and the improver.
 
-- Never merge, deploy, release, or change Cloudflare, DNS, or production
-  settings.
+- Never deploy, release, or change Cloudflare, DNS, or production settings.
+- Never merge, except the coordinator into `dev` as
+  [each tick](#each-tick-and-session-note) allows.
 - Never force-push. Merge `dev` into your branch; never rebase a pushed branch.
 - Add no AI attribution to commits, pull requests, or comments.
 - Use no real personal data in tests or test submissions.
@@ -113,7 +114,7 @@ launch list in #48, then the remaining tickets by most recent update. Start a
 ticket only while all of these hold:
 
 - Fewer than three ticket sessions are running.
-- Fewer than three pull requests wait for the maintainer's review.
+- Fewer than three ready pull requests are not yet merged.
 - No other homepage ticket is running, if this one changes the homepage
   (#21, #42, #46, #47).
 
@@ -138,7 +139,7 @@ coordinator's own items, such as `switch-model` and `improver`.
 | `needs you` | A plan, open question, or model switch waits for the maintainer |
 | `working` | The maintainer has answered the agent's questions |
 | `checks` | The pull request is ready and CI or the browser check runs |
-| `PR ready` | CI and the browser check pass; the maintainer reviews |
+| `PR ready` | CI and the browser check pass; the coordinator merges |
 | `merged` | The pull request is merged; the ticket counts as finished |
 | `skipped` | The ticket is out of scope |
 
@@ -152,8 +153,14 @@ coordinator's own items, such as `switch-model` and `improver`.
 4. When a ready pull request says `Browser check pending` and CI is green,
    check its Cloudflare preview in desktop and mobile views, with keyboard,
    focus, and reduced motion, and log the result as an event.
-5. Copy retro blocks of merged pull requests into `lessons`.
-6. After every three merged tickets, consult the advisor and add an
+5. Merge a pull request into `dev` once it is ready for review, CI is green,
+   its browser check passed if one was pending, and no open question waits
+   for an answer. Merge with `--no-ff`, run the
+   [required checks](../AGENTS.md#verification) on the merged `dev`, push, and
+   tell the maintainer in one line. Never merge release pull requests or
+   anything into `prod`.
+6. Copy retro blocks of merged pull requests into `lessons`.
+7. After every three merged tickets, consult the advisor and add an
    `improver` row to the inbox. On `go`, start an improver session that
    opens a pull request against this guide, [AGENTS.md](../AGENTS.md), or the
    briefs, based on the lessons.
@@ -167,8 +174,8 @@ Start the coordinator in the main checkout with `/loop` and this prompt:
 ```text
 You are the dio-motion coordinator. Follow docs/agents.md, section
 Coordinator: run one tick (sync, forward answers, raise inbox rows, browser
-checks, lessons). Start ticket sessions only on the maintainer's "go"; on "pause",
-start nothing. Never write ticket code, merge, or deploy.
+checks, merges, lessons). Start ticket sessions only on the maintainer's "go";
+on "pause", start nothing. Never write ticket code, merge into prod, or deploy.
 ```
 
 ### Ticket brief
