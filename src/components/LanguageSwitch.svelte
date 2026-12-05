@@ -23,9 +23,12 @@
 		const { scrollX: left, scrollY: top } = window;
 		const restoreScroll = () =>
 			window.scrollTo({ left, top, behavior: "instant" });
-		document.addEventListener("astro:after-swap", restoreScroll, {
-			once: true,
-		});
+		const settle = () => {
+			restoreScroll();
+			// A language change is not an arrival: the hero stays where it lies.
+			document.querySelector(".hero-wrap")?.classList.add("is-settled");
+		};
+		document.addEventListener("astro:after-swap", settle, { once: true });
 		try {
 			await navigate(
 				routes[page][other] +
@@ -39,7 +42,7 @@
 			restoreScroll();
 			toggle.focus({ preventScroll: true });
 		} finally {
-			document.removeEventListener("astro:after-swap", restoreScroll);
+			document.removeEventListener("astro:after-swap", settle);
 		}
 	}
 </script>

@@ -175,6 +175,11 @@ for (const [locale, heading, lead, submit] of [
 		!hero.includes("Charlottenburg"),
 		"The footer tagline does not replace the hero tagline",
 	);
+	assert.doesNotMatch(
+		hero,
+		/<a\b|<button\b/,
+		"The hero slab carries the sentence and subline, no button",
+	);
 	const aboutId = locale === "de" ? "ueber-mich" : "about";
 	const about = html.match(
 		new RegExp(`<section\\b[^>]*id="${aboutId}"[^>]*>(.*?)<\\/section>`, "s"),
@@ -362,8 +367,8 @@ for (const [locale, heading, lead, submit] of [
 	}
 	assert.equal(
 		(html.match(new RegExp(`href="${home}#${contactId}"`, "g")) || []).length,
-		4,
-		"Header, mobile, hero and footer links target the form",
+		3,
+		"Header, mobile and footer links target the form",
 	);
 	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
 	for (const id of locale === "de"
