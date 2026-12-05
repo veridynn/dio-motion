@@ -58,7 +58,6 @@
 	--motion-duration-link: 300ms;
 	--motion-duration-slow: 500ms;
 	--motion-duration-reveal: 800ms;
-	--motion-duration-word: 3s;
 	--motion-ease: ease;
 	--motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--motion-scale-icon: 0.85;

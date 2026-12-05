@@ -78,6 +78,8 @@ export const copy = {
 		],
 		aboutHeading: "Bewegung als",
 		aboutWords: ["Instinkt.", "Studium.", "Handwerk."],
+		aboutPause: "Animation anhalten",
+		aboutResume: "Animation fortsetzen",
 		aboutLead: [
 			"Was sich vertieft, ist der Anspruch.",
 			"Präziser. Ruhiger. Konsequenter.",
@@ -148,6 +150,8 @@ export const copy = {
 		],
 		aboutHeading: "Movement as",
 		aboutWords: ["instinct.", "study.", "craft."],
+		aboutPause: "Pause animation",
+		aboutResume: "Resume animation",
 		aboutLead: [
 			"The standard keeps rising.",
 			"More precise. More considered. Steadier.",
