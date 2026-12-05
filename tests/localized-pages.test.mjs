@@ -122,6 +122,15 @@ for (const [locale, heading, lead, submit] of [
 	assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
 	checkLanguageToggle(html, locale, locale === "de" ? "/en/" : "/");
 	assert.ok(html.includes(heading), `${locale} has a translated heading`);
+	const cta = locale === "de" ? "Erstes Gespräch anfragen" : "Let’s talk";
+	const shortcut = html.match(
+		/<a\b[^>]*class="[^"]*\bcontact-shortcut\b[^"]*"[^>]*>(.*?)<\/a>/s,
+	)?.[1];
+	assert.equal(
+		shortcut?.replace(/<!--.*?-->/gs, "").trim(),
+		cta,
+		"The floating mobile button shows the navbar button's text, without an icon",
+	);
 	const approvedCopy =
 		locale === "de"
 			? [
@@ -428,10 +437,10 @@ for (const [de, en, deHeading, enHeading] of [
 				"Footer links to the localized legal page",
 			);
 		}
-		assert.match(
+		assert.doesNotMatch(
 			html,
 			/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
-			"Legal navigation renders with the light surface before hydration",
+			"Every page starts with a transparent navbar on the light wall",
 		);
 		assert.ok(
 			!html.includes("<form"),
@@ -478,6 +487,7 @@ for (const [token, value] of [
 	);
 for (const gone of [
 	"scroll-snap",
+	"backdrop-filter",
 	"--ivory",
 	"--asche",
 	"--leinen",
