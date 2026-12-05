@@ -446,6 +446,27 @@ for (const [de, en, deHeading, enHeading] of [
 		);
 	}
 }
+const legalNotice = readFileSync("dist/impressum/index.html", "utf8")
+	.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1]
+	.replace(/<!--.*?-->/gs, "");
+assert.equal(
+	legalNotice
+		.replace(/<[^>]+>/g, " ")
+		.replace(/\s+/g, " ")
+		.trim(),
+	"Impressum Silvo Dionisio c/o Strive for More Grolmanstraße 20 10623 Berlin E-Mail: silvo@diomotion.com Kontaktformular USt-IdNr.: DE341845176",
+	"Legal notice shows the approved text verbatim",
+);
+assert.match(
+	legalNotice,
+	/<a\b[^>]*href="\/#kontakt"[^>]*>\s*Kontaktformular\s*<\/a>/,
+	"Legal notice links to the current contact section",
+);
+assert.match(
+	legalNotice,
+	/<a\b[^>]*href="mailto:silvo@diomotion\.com"[^>]*>\s*silvo@diomotion\.com\s*<\/a>/,
+	"Legal notice email is a mail link without an external-link icon",
+);
 assert.match(readFileSync("dist/de/index.html", "utf8"), /url=\//);
 for (const [path, target] of [
 	["kontakt", "/#kontakt"],
