@@ -131,7 +131,15 @@ Published tags are immutable; bump the version before another promotion.
    custom domain, update the verifier's fixed URL and its tests before promotion.
 3. Verify a generated release PR's `check`, `test`, `test:pages`, and `test:release`
    results and matching Pages preview. Then follow the existing approval process.
-4. Check the first production workflow's release tag, commit, notes, and both live
+4. After the approval and right before merging, re-run the
+   [approval gate](#approval-gate) checks and enable automatic production branch
+   deployments for `prod`
+   ([branch deployment controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)).
+   The merge then builds production, which publication waits for. Turned on
+   earlier, Cloudflare may build an older `prod`. If it was still off at the
+   merge, create a `prod` deployment in the dashboard or API, then rerun the
+   successful `prod` push CI run.
+5. Check the first production workflow's release tag, commit, notes, and both live
    footers. Publication waits up to about 15 minutes including request timeouts.
    On a hosting failure, fix hosting and rerun the successful `prod` push CI run;
    it will trigger publication again. An already-published matching release is a
