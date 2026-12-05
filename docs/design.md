@@ -13,6 +13,12 @@ stays in [src/assets/icons](../src/assets/icons/).
 [Link.astro](../src/components/Link.astro) uses `text-decoration: underline`
 with a `0.2em` offset directly on the link.
 
+Manrope has no italic, so no style sets `font-style: italic`; the browser would
+fake the slant. `<em>` stays upright and takes `font-weight: bolder` in
+[global.css](../src/styles/global.css): weight 400 inside the weight-300 section
+headings, weight 700 in body text of weight 400 or 500. The footer tagline is
+plain upright text without emphasis.
+
 Adjust motion centrally with its `--motion-duration-*`, `--motion-ease*`, and
 `--motion-distance-*` and `--motion-scale-icon` tokens. Contact-error feedback
 converts the computed normal duration from seconds or milliseconds to the

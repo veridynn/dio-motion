@@ -1,6 +1,6 @@
 // Run after pnpm build: node tests/localized-pages.test.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 const commit = process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "";
@@ -457,6 +457,20 @@ for (const [path, target] of [
 		`${path} redirects to the contact section`,
 	);
 }
+const builtStyles = readdirSync("dist", { recursive: true })
+	.filter((file) => /\.(css|html)$/.test(file))
+	.map((file) => [file, readFileSync(`dist/${file}`, "utf8")]);
+for (const [file, text] of builtStyles)
+	assert.ok(
+		!/font-style:\s*(italic|oblique)/.test(text),
+		`${file}: Manrope has no italic, so no style may request a slant`,
+	);
+assert.ok(
+	builtStyles.some(([, text]) =>
+		/(^|[\s},])em\s*\{[^}]*font-style:\s*normal/.test(text),
+	),
+	"Emphasis overrides the browser's default slant",
+);
 console.log(
 	"Localized homepages, legal pages, contact forms, anchor links, metadata and redirects passed",
 );
