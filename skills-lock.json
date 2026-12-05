@@ -26,6 +26,13 @@
       "skillPath": "skills/frontend-design/SKILL.md",
       "computedHash": "89496d5dd00f4810205f351759594fc2742bf8eea85a2f2b2d1de59f4bd91576"
     },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "ref": "a32f24407364c74c812b43c15926d638bee1e072",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914"
+    },
     "performance": {
       "source": "addyosmani/web-quality-skills",
       "ref": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
