@@ -217,7 +217,26 @@ for (const [locale, heading, lead, submit] of [
 	assert.doesNotMatch(
 		about,
 		/<button\b/,
-		"About heading has no animation button",
+		"Without JavaScript the About heading is static and has no pause button",
+	);
+	const aboutBlock = about.match(
+		/<p[^>]*class="[^"]*\babout__block\b[^"]*"[^>]*>(.*?)<\/p>/s,
+	)?.[1];
+	assert.equal(
+		(aboutBlock?.match(/<span\b/g) || []).length,
+		3,
+		"The three About sentences form one block, one sentence per line",
+	);
+	const approach = html.match(
+		new RegExp(
+			`<section\\b[^>]*id="${locale === "de" ? "ansatz" : "approach"}"[^>]*>.*?<h2[^>]*>(.*?)<\\/h2>`,
+			"s",
+		),
+	)?.[1];
+	assert.match(
+		approach,
+		/\.<span[^>]*class="beat"[^>]*aria-hidden="true"[^>]*><\/span>\s+\S/,
+		"A hidden spacer and an ordinary space separate the two Approach sentences",
 	);
 	assert.ok(
 		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),

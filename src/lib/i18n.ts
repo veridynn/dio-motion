@@ -46,11 +46,8 @@ export const copy = {
 		bridge: "Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
 		bridgeLead: "Fortschritt, der anhält und belastbar macht.",
 		approachHeading: [
-			"Das ",
-			"Was",
-			" ist austauschbar. Das ",
-			"Wie",
-			" ist Handwerk.",
+			["Das ", "Was", " ist austauschbar."],
+			["Das ", "Wie", " ist Handwerk."],
 		],
 		pillars: [
 			[
@@ -127,11 +124,8 @@ export const copy = {
 		bridge: "For those who take training seriously – and expect progress.",
 		bridgeLead: "Progress that lasts and builds resilience.",
 		approachHeading: [
-			"The ",
-			"what",
-			" is interchangeable. The ",
-			"how",
-			" is craft.",
+			["The ", "what", " is interchangeable."],
+			["The ", "how", " is craft."],
 		],
 		pillars: [
 			["Training", "Each session builds on the last. Progress is no accident."],

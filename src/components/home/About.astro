@@ -18,9 +18,12 @@ const t = copy[locale];
 			<div class="reveal">
 				<AboutHeading locale={locale} client:load />
 			</div>
-			<p class="body reveal">{t.aboutLead[0]}<br>{t.aboutLead[1]}</p>
-			<p class="body reveal">{t.aboutBody}</p>
-			<p class="meta reveal about__sig">Silvo Miguel · Berlin</p>
+			<p class="lead about__block reveal">
+				{[...t.aboutLead, t.aboutBody].map((sentence) => (
+					<span>{sentence}</span>
+				))}
+			</p>
+			<p class="meta reveal">Silvo Miguel · Berlin</p>
 		</div>
 	</div>
 </section>
@@ -28,7 +31,7 @@ const t = copy[locale];
 	.about {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-xl);
+		gap: clamp(2.5rem, 7vw, 6rem);
 		align-items: center;
 	}
 	.portrait {
@@ -39,20 +42,32 @@ const t = copy[locale];
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: var(--space-xl);
+		padding: 2rem;
 		text-align: center;
 	}
 	.portrait span {
-		font-size: var(--fs-meta);
+		font-size: 0.75rem;
 		line-height: 1.7;
 		letter-spacing: 0.03em;
 		color: var(--graphit);
 	}
-	.about__text > * + * {
-		margin-top: var(--space-lg);
+	/* Three groups spread evenly over the portrait's height, set in from its
+	   top and bottom edges: heading, three sentences, signature. */
+	.about__text {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-self: stretch;
+		padding: clamp(1.5rem, 4vh, 3rem) 0;
 	}
-	.about__text > .about__sig {
-		margin-top: var(--space-xl);
+	.about__text > * + * {
+		margin-top: var(--stack);
+	}
+	.about__block {
+		line-height: 1.9;
+	}
+	.about__block span {
+		display: block;
 	}
 	@media (min-width: 861px) {
 		.about {
