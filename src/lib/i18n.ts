@@ -19,9 +19,18 @@ export function localizeHash(hash: string, locale: Locale) {
 export const routes = {
 	home: { de: "/", en: "/en/" },
 	contact: { de: "/#kontakt", en: "/en/#contact" },
-	legal: { de: "/impressum/", en: "/en/legal-notice/" },
-	privacy: { de: "/datenschutz/", en: "/en/privacy-policy/" },
+	// Until English legal texts exist, English links lead to the German pages.
+	legal: { de: "/impressum/", en: "/impressum/" },
+	privacy: { de: "/datenschutz/", en: "/datenschutz/" },
 } as const;
+
+export function hasTranslation(page: Page) {
+	return routes[page].de !== routes[page].en;
+}
+
+export function languageRoute(page: Page, locale: Locale) {
+	return hasTranslation(page) ? routes[page][locale] : routes.home[locale];
+}
 
 export const copy = {
 	de: {

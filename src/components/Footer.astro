@@ -1,5 +1,11 @@
 ---
-import { copy, type Locale, routes, sectionIds } from "../lib/i18n";
+import {
+	copy,
+	hasTranslation,
+	type Locale,
+	routes,
+	sectionIds,
+} from "../lib/i18n";
 import { commit, preview, version } from "../lib/version";
 import Icon from "./Icon.astro";
 import Link from "./Link.astro";
@@ -9,6 +15,8 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = copy[locale];
+const legalHreflang = (page: "legal" | "privacy") =>
+	locale !== "de" && !hasTranslation(page) ? "de" : undefined;
 ---
 
 <footer class="footer">
@@ -50,8 +58,16 @@ const t = copy[locale];
 		<span class="footer__copyright"
 			>© {new Date().getFullYear()} dio motion.</span
 		>
-		<Link class="footer__legal" href={routes.legal[locale]}>{t.legal}</Link>
-		<Link class="footer__privacy" href={routes.privacy[locale]}
+		<Link
+			class="footer__legal"
+			href={routes.legal[locale]}
+			hreflang={legalHreflang("legal")}
+			>{t.legal}</Link
+		>
+		<Link
+			class="footer__privacy"
+			href={routes.privacy[locale]}
+			hreflang={legalHreflang("privacy")}
 			>{t.privacy}</Link
 		>
 		<Link

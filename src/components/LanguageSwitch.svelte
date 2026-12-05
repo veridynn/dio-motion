@@ -5,9 +5,9 @@
 	import {
 		copy,
 		type Locale,
+		languageRoute,
 		localizeHash,
 		type Page,
-		routes,
 	} from "../lib/i18n";
 
 	let { locale, page }: { locale: Locale; page: Page } = $props();
@@ -32,7 +32,7 @@
 		});
 		try {
 			await navigate(
-				routes[page][next] +
+				languageRoute(page, next) +
 					location.search +
 					localizeHash(location.hash, next),
 			);
@@ -104,7 +104,7 @@
 >
 <noscript>
 	<a
-		href={routes[page][locale === "de" ? "en" : "de"]}
+		href={languageRoute(page, locale === "de" ? "en" : "de")}
 		lang={locale === "de" ? "en" : "de"}
 	>
 		{locale === "de" ? "English" : "Deutsch"}

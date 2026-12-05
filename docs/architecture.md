@@ -11,7 +11,10 @@ Contact stays on the homepage. Preserve the legacy redirects in
 [astro.config.mjs](../astro.config.mjs) when changing its anchors or routes.
 [SiteLayout.astro](../src/layouts/SiteLayout.astro) derives canonical and alternate
 URLs from the route table and `Astro.site`, including in preview builds: previews
-point to the intended live domain. Legal routes currently contain headings only.
+point to the intended live domain. Pages whose German and English routes match
+have no English version yet: they omit language alternates, and the language switch
+leads to the other homepage. The legal pages are German only until the product
+owner supplies English texts; the privacy policy still contains its heading only.
 
 ## State across navigation
 
