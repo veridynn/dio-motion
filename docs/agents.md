@@ -49,8 +49,11 @@ These apply to every agent, including the coordinator and the improver.
 5. Push an empty commit (`git commit --allow-empty -m "chore: open draft for
    #<n>"`) and open a draft pull request against `dev`. Its body holds the plan
    and an `Open questions` section, even if empty.
-6. Stop. Wait for the maintainer's approval, which the coordinator forwards to
-   your session. Do not write code before it arrives.
+6. Ask the maintainer yourself: put the plan approval and every open question
+   to them with the `AskUserQuestion` tool in your session (at most four
+   questions per call, recommended option first and marked `(Recommended)`,
+   each question self-contained). Do not write code before the approval.
+   Record the answers in the pull request body.
 7. Implement with `superpowers:test-driven-development` where the behaviour is
    testable. After three failed fixes, consult the advisor before a fourth
    attempt. For any new or changed public copy, in German or English, run the
@@ -66,8 +69,8 @@ These apply to every agent, including the coordinator and the improver.
 
 ### Stop points
 
-Stop, record the point under `Open questions` in the draft pull request, and
-end your turn when you reach any of these:
+Record the point under `Open questions` in the draft pull request and ask the
+maintainer with `AskUserQuestion` when you reach any of these:
 
 - The plan is ready (step 6).
 - You would otherwise assume something the ticket does not state.
@@ -124,14 +127,16 @@ The dashboard is a private Claude artifact whose database holds four
 collections: `tickets`, `inbox`, `events`, and `lessons`. Inbox rows have a
 `kind` (`plan`, `question`, `proposal`, `switch-model`, `improver`) and a
 `status` that moves from `open` to `answered` (by the maintainer) to `sent` (by
-the coordinator).
+the coordinator). Ticket agents ask their own questions in their sessions, so
+inbox rows for them only point to the session; the answer box is for the
+coordinator's own items, such as `switch-model` and `improver`.
 
 | Ticket state | Set when |
 | --- | --- |
 | `queued` | An in-scope open issue has no session |
 | `planning` | Its session has started |
 | `needs you` | A plan, open question, or model switch waits for the maintainer |
-| `working` | The coordinator has forwarded the maintainer's answer |
+| `working` | The maintainer has answered the agent's questions |
 | `checks` | The pull request is ready and CI or the browser check runs |
 | `PR ready` | CI and the browser check pass; the maintainer reviews |
 | `merged` | The pull request is merged; the ticket counts as finished |
@@ -140,9 +145,10 @@ the coordinator).
 ### Each tick and session note
 
 1. Sync open issues and pull requests (`gh`) into the dashboard's `tickets`.
-2. Forward every answered inbox row to its session, then mark it `sent`.
-3. Consult the advisor, then turn each new plan or open question into a
-   `needs you` state and an inbox row.
+2. Forward every answered coordinator inbox row to its session, then mark it
+   `sent`.
+3. When an agent waits on its own question, set its ticket to `needs you` and
+   add an inbox row that names the session. Do not relay the questions.
 4. When a ready pull request says `Browser check pending` and CI is green,
    check its Cloudflare preview in desktop and mobile views, with keyboard,
    focus, and reduced motion, and log the result as an event.
