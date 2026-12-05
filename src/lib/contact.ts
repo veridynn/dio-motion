@@ -11,6 +11,11 @@ export const contactSchema = type({
 export type ContactInput = typeof contactSchema.infer;
 export const formCodeSchema = type("string").matching(/^[A-Za-z0-9_-]+$/);
 const responseSchema = type({ success: "boolean" });
+export const emailAddress = "silvo@diomotion.com";
+
+export function emailHref(subject: string) {
+	return `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}`;
+}
 
 export async function sendContact(
 	input: ContactInput,

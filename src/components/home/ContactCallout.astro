@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "../../lib/i18n";
+import { preview } from "../../lib/version";
 import ContactSection from "../ContactSection.svelte";
 
 interface Props {
@@ -11,6 +12,7 @@ const { locale } = Astro.props;
 <ContactSection
 	formCode={import.meta.env.PUBLIC_FORM_TAXI_FORM_CODE}
 	locale={locale}
+	preview={preview}
 	client:load
 	transition:persist="contact-form"
 />

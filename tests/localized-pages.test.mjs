@@ -290,6 +290,14 @@ for (const [locale, heading, lead, submit] of [
 		"The contact introduction promises no response time",
 	);
 	assert.ok(
+		!contact.includes('role="status"') &&
+			!html.includes(locale === "de" ? "Angekommen." : "Received.") &&
+			!html.includes(
+				locale === "de" ? "Das hat nicht geklappt." : "Something went wrong.",
+			),
+		"No result message is rendered before the form was sent",
+	);
+	assert.ok(
 		contact.indexOf('type="submit"') < contact.indexOf('href="mailto:'),
 		"The direct email note follows the send button",
 	);

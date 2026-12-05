@@ -1,11 +1,26 @@
 <script lang="ts">
 	import { onMount, tick } from "svelte";
+	import { prefersReducedMotion } from "svelte/motion";
+	import { fade } from "svelte/transition";
+	import { emailAddress, emailHref } from "../lib/contact";
 	import { copy, type Locale, sectionIds } from "../lib/i18n";
+	import { messageOffset } from "../lib/motion";
 	import ContactForm from "./ContactForm.svelte";
 
-	let { locale, formCode = "" }: { locale: Locale; formCode?: string } =
-		$props();
+	let {
+		locale,
+		formCode = "",
+		preview = false,
+	}: { locale: Locale; formCode?: string; preview?: boolean } = $props();
 	const t = $derived(copy[locale]);
+	// The content leaves first, then the message arrives alone.
+	const leave = $derived(prefersReducedMotion.current ? 0 : 350);
+	const arrive = $derived(prefersReducedMotion.current ? 0 : 700);
+	let result = $state<"idle" | "success" | "error">("idle");
+	let messageTop = $state(0);
+	let stage: HTMLElement | undefined;
+	let message = $state<HTMLElement>();
+	let form: ContactForm | undefined;
 	// The pause between the heading arriving and the entry starting.
 	const entryDelay = 1100;
 	let ready = $state(false);
@@ -46,6 +61,27 @@
 		void locale;
 		void tick().then(centreIntro);
 	});
+
+	async function showResult(next: "success" | "error") {
+		result = next;
+		await tick();
+		if (!stage || !message) return;
+		const { top, height } = stage.getBoundingClientRect();
+		messageTop = messageOffset(
+			window.innerHeight,
+			top,
+			height,
+			message.offsetHeight,
+		);
+		// Focus instead of a live region: the message is read once.
+		message.querySelector("h2")?.focus({ preventScroll: true });
+	}
+
+	async function retry() {
+		result = "idle";
+		await tick();
+		form?.focusSubmit();
+	}
 
 	onMount(() => {
 		if (!layout || !intro) return;
@@ -99,14 +135,54 @@
 	aria-labelledby="contact-heading"
 	tabindex="-1"
 >
-	<div class="wrap contact__layout" bind:this={layout}>
-		<div class="contact__intro" bind:this={intro}>
-			<h2 class="h-section" id="contact-heading">{t.ready}</h2>
-			<p class="lead">{t.contactLead}</p>
+	<div class="wrap contact__stage" bind:this={stage}>
+		<div
+			class={["contact__layout", { "is-away": result !== "idle" }]}
+			inert={result !== "idle"}
+			bind:this={layout}
+		>
+			<div class="contact__intro" bind:this={intro}>
+				<h2 class="h-section" id="contact-heading">{t.ready}</h2>
+				<p class="lead">{t.contactLead}</p>
+			</div>
+			<div class="contact__form" onfocusin={enterDirectly}>
+				<ContactForm
+					{formCode}
+					{locale}
+					{preview}
+					onresult={showResult}
+					bind:this={form}
+				/>
+			</div>
 		</div>
-		<div class="contact__form" onfocusin={enterDirectly}>
-			<ContactForm {formCode} {locale} />
-		</div>
+		{#if result !== "idle"}
+			<div
+				class="contact__message"
+				style:margin-top="{messageTop}px"
+				bind:this={message}
+				in:fade={{ delay: leave, duration: arrive }}
+				out:fade={{ duration: leave }}
+			>
+				<h2 class="h-section" tabindex="-1">
+					{result === "success" ? t.formSuccess : t.formError}
+				</h2>
+				{#if result === "error"}
+					<p class="lead">
+						{t.formErrorLead[0]}<a
+							class="text-link"
+							href={emailHref(t.emailSubject)}
+							>{emailAddress}</a
+						>{t.formErrorLead[1]}<button
+							class="text-link contact__retry"
+							type="button"
+							onclick={retry}
+						>
+							{t.formErrorLead[2]}
+						</button>{t.formErrorLead[3]}
+					</p>
+				{/if}
+			</div>
+		{/if}
 	</div>
 </section>
 
@@ -115,10 +191,41 @@
 		/* The last section: more room before the footer. */
 		padding-bottom: calc(var(--section-y) * 1.8);
 	}
+	/* Content and message share one cell, so the section keeps its height. */
+	.contact__stage {
+		display: grid;
+	}
+	.contact__stage > * {
+		grid-area: 1 / 1;
+	}
 	.contact__layout {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: clamp(2.5rem, 7vw, 6rem);
+		transition: opacity 0.7s ease 0.35s;
+	}
+	.contact__layout.is-away {
+		opacity: 0;
+		transition: opacity 0.35s ease;
+	}
+	.contact__message {
+		align-self: start;
+		text-align: center;
+	}
+	.contact__message .lead {
+		max-width: 34rem;
+		margin-inline: auto;
+	}
+	/* Focus only hands the message to screen readers; it is no control. */
+	.contact__message h2:focus {
+		outline: none;
+	}
+	.contact__retry {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
 	}
 	.contact .lead {
 		margin-top: var(--stack);

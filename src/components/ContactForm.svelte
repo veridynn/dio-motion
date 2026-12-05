@@ -5,26 +5,33 @@
 	import {
 		type ContactInput,
 		contactSchema,
+		emailAddress,
+		emailHref,
 		formCodeSchema,
 		sendContact,
 	} from "../lib/contact";
 	import { copy, type Locale } from "../lib/i18n";
 
-	let { locale, formCode = "" }: { locale: Locale; formCode?: string } =
-		$props();
+	let {
+		locale,
+		formCode = "",
+		preview = false,
+		onresult,
+	}: {
+		locale: Locale;
+		formCode?: string;
+		preview?: boolean;
+		onresult: (result: "success" | "error") => void;
+	} = $props();
 	const t = $derived(copy[locale]);
-	const emailAddress = "silvo@diomotion.com";
-	const emailHref = $derived(
-		`mailto:${emailAddress}?subject=${encodeURIComponent(t.emailSubject)}`,
-	);
 	const configured = $derived(formCodeSchema.allows(formCode));
 	let ready = $state(false);
 	let name = $state("");
 	let email = $state("");
 	let message = $state("");
 	let messageInput: HTMLTextAreaElement | undefined;
+	let submitArea: HTMLElement | undefined;
 	let busy = $state(false);
-	let status = $state<"idle" | "success" | "error">("idle");
 	let errors = $state<Partial<Record<keyof ContactInput, boolean>>>({});
 
 	onMount(() => {
@@ -37,6 +44,16 @@
 		ready = true;
 		void tick().then(resizeMessage);
 	});
+
+	export function focusSubmit() {
+		submitArea?.querySelector("button")?.focus({ preventScroll: true });
+	}
+
+	function accept() {
+		name = email = message = "";
+		onresult("success");
+		void tick().then(resizeMessage);
+	}
 
 	function resizeMessage() {
 		if (!messageInput || CSS.supports("field-sizing", "content")) return;
@@ -114,7 +131,6 @@
 		event.preventDefault();
 		const form = event.currentTarget;
 		if (busy) return;
-		status = "idle";
 		errors = {};
 		const fields = contactSchema({ name, email, message });
 		if (fields instanceof type.errors) {
@@ -132,7 +148,16 @@
 			return;
 		}
 		if (!configured) {
-			window.alert(t.formPreview);
+			// A preview has no form code: it shows the result without sending.
+			// Without a code in production nothing can arrive.
+			if (
+				preview &&
+				new URLSearchParams(location.search).get("form") !== "error"
+			) {
+				accept();
+			} else {
+				onresult("error");
+			}
 			return;
 		}
 		busy = true;
@@ -145,12 +170,9 @@
 				locale,
 				type("string").assert(honeypot),
 			);
-			name = email = message = "";
-			status = "success";
-			await tick();
-			resizeMessage();
+			accept();
 		} catch {
-			status = "error";
+			onresult("error");
 		} finally {
 			busy = false;
 		}
@@ -233,28 +255,17 @@
 				<span>{errors.message ? t.messageError : ""}</span>
 			</p>
 		</div>
-		<div class="form-actions">
+		<div class="form-actions" bind:this={submitArea}>
 			<Button.Root class="btn contact-submit" type="submit" disabled={busy}
 				>{t.sendMessage}</Button.Root
 			>
 			<p class="form-help">
 				{t.directEmail}<br>
-				<a class="text-link" href={emailHref}>{emailAddress}</a>
+				<a class="text-link" href={emailHref(t.emailSubject)}>{emailAddress}</a>
 			</p>
 		</div>
 	</fieldset>
 </form>
-<div class="form-status" role="status" aria-live="polite" aria-atomic="true">
-	{#if status === "success"}
-		<p>{t.formSuccess}</p>
-	{:else if status === "error"}
-		<p>
-			{t.formError}
-			<a class="text-link" href={emailHref}>{emailAddress}</a>.
-			{t.formErrorRetry}
-		</p>
-	{/if}
-</div>
 
 <style>
 	form {
@@ -357,16 +368,12 @@
 		line-height: 1.6;
 		color: var(--graphit);
 	}
-	.field-error,
-	.form-status {
-		margin-top: var(--error-gap);
-		font-size: var(--fs-meta);
-		line-height: 1.6;
-		color: var(--graphit);
-	}
 	.field-error {
 		display: grid;
 		min-block-size: 1lh;
+		margin-top: var(--error-gap);
+		font-size: var(--fs-meta);
+		line-height: 1.6;
 		color: var(--error);
 	}
 	.field-error > span {

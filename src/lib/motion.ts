@@ -29,3 +29,17 @@ export function springSettled(state: SpringState, target: number) {
 		Math.abs(target - state.position) < 0.4 && Math.abs(state.velocity) < 12
 	);
 }
+
+// Top offset of a message inside its stage: centred in the window, kept
+// inside the stage.
+export function messageOffset(
+	viewportHeight: number,
+	stageTop: number,
+	stageHeight: number,
+	messageHeight: number,
+) {
+	return Math.min(
+		Math.max(viewportHeight / 2 - stageTop - messageHeight / 2, 0),
+		Math.max(0, stageHeight - messageHeight),
+	);
+}

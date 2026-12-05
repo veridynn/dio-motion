@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { springSettled, stepSpring } from "../src/lib/motion.ts";
+import { messageOffset, springSettled, stepSpring } from "../src/lib/motion.ts";
 
 for (const [from, to] of [
 	[0, 1000],
@@ -37,4 +37,25 @@ assert.equal(
 	"A spring that is close but still fast keeps running",
 );
 
-console.log("Spring steps, settling and frame gaps passed");
+assert.equal(
+	messageOffset(800, -200, 1000, 100),
+	550,
+	"The message stands in the middle of the window",
+);
+assert.equal(
+	messageOffset(800, 600, 1000, 100),
+	0,
+	"A stage that starts below the middle keeps the message at its top",
+);
+assert.equal(
+	messageOffset(800, -900, 1000, 100),
+	900,
+	"A stage that ends above the middle keeps the message at its bottom",
+);
+assert.equal(
+	messageOffset(800, -200, 80, 100),
+	0,
+	"A message taller than its stage starts at the top",
+);
+
+console.log("Spring steps, settling, frame gaps and message placement passed");
