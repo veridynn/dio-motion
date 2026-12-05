@@ -19,6 +19,7 @@ checks and record project overrides in the relevant guide.
 - Write commits or pull requests: read the relevant section in [Project rules](RULES.md).
 - Edit documentation: read [documentation conventions](RULES.md#documentation).
 - Hosting or releases: read [deployment](docs/deployment.md).
+- Agent sessions or their coordinator: read [agent team](docs/agents.md).
 
 ## Verification
 
