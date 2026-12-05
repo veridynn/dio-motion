@@ -369,21 +369,10 @@
 		color: var(--graphit);
 	}
 	.form-help a {
-		position: relative;
 		display: inline-block;
 		transition:
 			color var(--motion-duration-link) var(--motion-ease),
 			transform var(--motion-duration-link) ease-out;
-	}
-	/* The tap area reaches 44px; the focus ring stays close to the text. */
-	.form-help a::after {
-		position: absolute;
-		inset: -0.6875rem 0;
-		content: "";
-	}
-	/* Closer than usual, so the ring stays clear of the line above. */
-	.form-help a:focus-visible {
-		outline-offset: 2px;
 	}
 	@media (hover: hover) {
 		.form-help a:hover {

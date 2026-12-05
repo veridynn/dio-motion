@@ -135,12 +135,19 @@ picture {
 
 /* Inline link on the light wall. */
 .text-link {
+	position: relative;
 	color: var(--graphit);
 	text-decoration: underline;
 	text-decoration-color: var(--linie);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.3em;
 	transition: color var(--motion-duration-link) var(--motion-ease);
+}
+/* The tap area reaches 44px; the focus ring stays close to the text. */
+.text-link::after {
+	position: absolute;
+	inset: -0.6875rem 0;
+	content: "";
 }
 @media (hover: hover) {
 	.text-link:hover {
