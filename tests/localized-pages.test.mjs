@@ -74,7 +74,7 @@ for (const [locale, heading, lead, submit] of [
 	[
 		"en",
 		"Mediocre was never an option.",
-		"Tell me what you have in mind.",
+		"Tell me about your goals.",
 		"Send enquiry",
 	],
 ]) {
@@ -129,12 +129,13 @@ for (const [locale, heading, lead, submit] of [
 			: [
 					"For those who take training seriously – and expect progress.",
 					"Progress that lasts and builds resilience.",
-					"Initial Assessment",
-					"Open Block",
-					"Focused Block",
+					"Initial assessment",
+					"Open block",
+					"Focused block",
 					"Personal training is tailored to you.",
 					"Ready when you are.",
-					"I will get back to you within a day.",
+					"I’ll get back to you within a day.",
+					"Let’s talk",
 					"Personal training in Berlin-Charlottenburg",
 				];
 	for (const text of approvedCopy)
@@ -275,7 +276,7 @@ for (const [locale, heading, lead, submit] of [
 	);
 	assert.ok(
 		contact.includes(
-			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "First conversation")}"`,
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
 		),
 		"The direct email alternative retains the localised subject",
 	);
