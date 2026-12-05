@@ -137,8 +137,9 @@ Published tags are immutable; bump the version before another promotion.
    ([branch deployment controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)).
    The merge then builds production, which publication waits for. Turned on
    earlier, Cloudflare may build an older `prod`. If it was still off at the
-   merge, create a `prod` deployment in the dashboard or API, then rerun the
-   successful `prod` push CI run.
+   merge, create a `prod` deployment with the Pages API
+   ([create deployment](https://developers.cloudflare.com/api/resources/pages/subresources/projects/subresources/deployments/methods/create/),
+   `branch: prod`), then rerun the successful `prod` push CI run.
 5. Check the first production workflow's release tag, commit, notes, and both live
    footers. Publication waits up to about 15 minutes including request timeouts.
    On a hosting failure, fix hosting and rerun the successful `prod` push CI run;
