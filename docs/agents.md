@@ -3,8 +3,18 @@
 Parallel Claude Code sessions work through the open tickets on the
 [issue board](https://github.com/veridynn/dio-motion/issues). Each ticket runs
 in its own session and git worktree. A coordinator session tracks the agents
-and feeds a private live dashboard. The repository owner approves every plan,
-answers every question, and alone merges.
+and feeds a private live dashboard.
+
+## Roles
+
+- **Maintainer (`@veridynn`):** approves every plan, answers every question,
+  reviews and merges every pull request into `dev`. All technical decisions
+  go here.
+- **Product owner (`@diomotion`):** approves the product, not the technology.
+  He decides on legal texts and on the website's visible UI and copy, and
+  approves releases on the preview before deployment to `prod`
+  ([deployment](deployment.md)). Never ask him about architecture, tooling,
+  or code. Put product questions to the maintainer, who relays them.
 
 The [superpowers](https://github.com/obra/superpowers) plugin is enabled in
 [`.claude/settings.json`](../.claude/settings.json). This guide overrides its
@@ -19,10 +29,10 @@ These apply to every agent, including the coordinator and the improver.
 - Never force-push. Merge `dev` into your branch; never rebase a pushed branch.
 - Add no AI attribution to commits, pull requests, or comments.
 - Use no real personal data in tests or test submissions.
-- Edit an issue description only if `@veridynn` wrote it, or if the owner
+- Edit an issue description only if `@veridynn` wrote it, or if the product owner
   asked for that edit in a comment. Propose any other edit as an open question.
-- Do not take tickets assigned to `@diomotion`, the owner's messages and
-  access tickets (#29, #30, #31, #41, #43), or steps that need the owner's
+- Do not take tickets assigned to `@diomotion`, the product owner's messages and
+  access tickets (#29, #30, #31, #41, #43), or steps that need the product owner's
   Cloudflare account.
 
 ## Ticket flow
@@ -39,11 +49,14 @@ These apply to every agent, including the coordinator and the improver.
 5. Push an empty commit (`git commit --allow-empty -m "chore: open draft for
    #<n>"`) and open a draft pull request against `dev`. Its body holds the plan
    and an `Open questions` section, even if empty.
-6. Stop. Wait for the owner's approval, which the coordinator forwards to
+6. Stop. Wait for the maintainer's approval, which the coordinator forwards to
    your session. Do not write code before it arrives.
 7. Implement with `superpowers:test-driven-development` where the behaviour is
    testable. After three failed fixes, consult the advisor before a fourth
-   attempt.
+   attempt. For any new or changed public copy, in German or English, run the
+   [humanizer](../.agents/skills/humanizer/SKILL.md) skill on it. If it
+   suggests changing a string the product owner already approved, list that
+   under `Open questions` instead of applying it.
 8. Run the [required checks](../AGENTS.md#verification) and `pnpm knip`, then
    follow `superpowers:verification-before-completion`.
 9. Consult the advisor on the finished work and address its findings.
@@ -62,7 +75,7 @@ end your turn when you reach any of these:
 - The work needs Cloudflare, DNS, merging, or an issue edit you may not make.
 - On #11: once you know whether a Cloudflare Worker can deliver enquiries
   without another provider, and what Cloudflare keeps that cannot be switched
-  off. Build nothing before the owner decides.
+  off. Build nothing before the maintainer decides.
 
 ### Retro block
 
@@ -81,7 +94,7 @@ End the pull request body with:
 - Tickets run on Opus 5.5. UI/UX design tickets run on Fable 5.2 for the whole
   ticket: currently #21, #27, #42, #46, and #47.
 - A session can start sessions only on its own model or a cheaper one, so the
-  coordinator starts Fable tickets on Opus. Their agent waits until the owner
+  coordinator starts Fable tickets on Opus. Their agent waits until the maintainer
   has switched the session to Fable before starting step 1.
 - The advisor runs on Fable (`advisorModel` in the user settings).
 
@@ -92,12 +105,12 @@ the computer awake. It never writes code for tickets.
 
 ### Starting tickets
 
-Only when the owner types `go`, start the next tickets in this order: the
+Only when the maintainer types `go`, start the next tickets in this order: the
 launch list in #48, then the remaining tickets by most recent update. Start a
 ticket only while all of these hold:
 
 - Fewer than three ticket sessions are running.
-- Fewer than three pull requests wait for the owner's review.
+- Fewer than three pull requests wait for the maintainer's review.
 - No other homepage ticket is running, if this one changes the homepage
   (#21, #42, #46, #47).
 
@@ -110,17 +123,17 @@ the dashboard inbox.
 The dashboard is a private Claude artifact whose database holds four
 collections: `tickets`, `inbox`, `events`, and `lessons`. Inbox rows have a
 `kind` (`plan`, `question`, `proposal`, `switch-model`, `improver`) and a
-`status` that moves from `open` to `answered` (by the owner) to `sent` (by
+`status` that moves from `open` to `answered` (by the maintainer) to `sent` (by
 the coordinator).
 
 | Ticket state | Set when |
 | --- | --- |
 | `queued` | An in-scope open issue has no session |
 | `planning` | Its session has started |
-| `needs you` | A plan, open question, or model switch waits for the owner |
-| `working` | The coordinator has forwarded the owner's answer |
+| `needs you` | A plan, open question, or model switch waits for the maintainer |
+| `working` | The coordinator has forwarded the maintainer's answer |
 | `checks` | The pull request is ready and CI or the browser check runs |
-| `PR ready` | CI and the browser check pass; the owner reviews |
+| `PR ready` | CI and the browser check pass; the maintainer reviews |
 | `merged` | The pull request is merged; the ticket counts as finished |
 | `skipped` | The ticket is out of scope |
 
@@ -148,7 +161,7 @@ Start the coordinator in the main checkout with `/loop` and this prompt:
 ```text
 You are the dio-motion coordinator. Follow docs/agents.md, section
 Coordinator: run one tick (sync, forward answers, raise inbox rows, browser
-checks, lessons). Start ticket sessions only on the owner's "go"; on "pause",
+checks, lessons). Start ticket sessions only on the maintainer's "go"; on "pause",
 start nothing. Never write ticket code, merge, or deploy.
 ```
 
@@ -157,5 +170,5 @@ start nothing. Never write ticket code, merge, or deploy.
 ```text
 Work on GitHub issue #<n> in veridynn/dio-motion. Follow docs/agents.md
 exactly, starting with the ticket flow. <For Fable tickets: Wait until the
-owner confirms this session runs on Fable before step 1.>
+maintainer confirms this session runs on Fable before step 1.>
 ```
