@@ -69,7 +69,7 @@
 
 <section
 	class={[
-		"section section--light contact",
+		"section contact",
 		{ "is-ready": ready, "is-revealed": revealed, "is-instant": instant },
 	]}
 	id={sectionIds.contact[locale]}

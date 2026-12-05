@@ -283,9 +283,9 @@
 		display: inline-flex;
 		gap: 0.35em;
 		font-weight: 400;
-		font-size: var(--fs-sm);
+		font-size: var(--fs-meta);
 		line-height: 1.5;
-		color: var(--asche);
+		color: var(--graphit);
 		transform: translateY(0.625rem);
 		transform-origin: left top;
 		transition: transform var(--motion-duration-normal) var(--motion-ease-out);
@@ -310,13 +310,13 @@
 		width: 100%;
 		min-height: var(--control-height-sm);
 		font-family: var(--font);
-		font-size: var(--fs-base);
+		font-size: var(--fs-body);
 		font-weight: 400;
 		line-height: 1.5;
 		color: var(--ink);
 		background: transparent;
 		border: 0;
-		border-bottom: var(--field-border-width) solid var(--sandstein);
+		border-bottom: var(--field-border-width) solid var(--linie);
 		border-radius: 0;
 		padding: var(--field-padding-block) 0;
 		transition: border-color var(--motion-duration-normal) var(--motion-ease);
@@ -367,11 +367,11 @@
 		padding: 0.5rem var(--space-sm);
 
 		background: var(--ink);
-		color: var(--ivory);
+		color: var(--putz);
 	}
 	:global(.contact-submit:hover) {
 		background: var(--graphit);
-		color: var(--ivory);
+		color: var(--putz);
 	}
 	@media (min-width: 861px) {
 		.form-actions {
@@ -389,9 +389,9 @@
 		grid-area: email;
 		margin: 0;
 		overflow-wrap: anywhere;
-		font-size: var(--fs-sm);
+		font-size: var(--fs-meta);
 		line-height: 1.6;
-		color: var(--asche);
+		color: var(--graphit);
 	}
 	.form-help a,
 	.form-status a {
@@ -405,9 +405,9 @@
 	.field-error,
 	.form-status {
 		margin-top: var(--control-gap);
-		font-size: var(--fs-sm);
+		font-size: var(--fs-meta);
 		line-height: 1.6;
-		color: var(--asche);
+		color: var(--graphit);
 	}
 	.field-error {
 		display: grid;

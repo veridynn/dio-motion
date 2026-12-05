@@ -51,7 +51,7 @@
 </nav>
 <style>
 	.nav {
-		color: var(--ivory);
+		color: var(--putz);
 		background: var(--smoke);
 		position: fixed;
 		inset: 0 0 auto 0;
@@ -69,16 +69,16 @@
 		color: var(--ink);
 		background: rgba(245, 240, 235, 0.92);
 		backdrop-filter: blur(10px);
-		border-bottom-color: var(--leinen);
+		border-bottom-color: var(--linie);
 	}
 	.wordmark {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--control-height-sm);
-		font-size: var(--fs-base);
+		font-size: var(--fs-body);
 		font-weight: 500;
 		letter-spacing: 0.01em;
-		color: var(--ivory);
+		color: var(--putz);
 		text-decoration: none;
 		transition: color var(--motion-duration-slow) var(--motion-ease);
 	}
@@ -91,7 +91,7 @@
 	}
 	.nav.is-scrolled :global(.btn--light:hover) {
 		background: var(--ink);
-		color: var(--ivory);
+		color: var(--putz);
 	}
 
 	.nav .btn {

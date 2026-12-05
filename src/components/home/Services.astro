@@ -8,7 +8,7 @@ const { locale } = Astro.props;
 const t = copy[locale];
 ---
 
-<section class="section section--light" id={sectionIds.services[locale]}>
+<section class="section" id={sectionIds.services[locale]}>
 	<div class="wrap">
 		<div class="assessment center">
 			<h2 class="h-section reveal">{t.assessment}</h2>
@@ -38,7 +38,7 @@ const t = copy[locale];
 	}
 	.rule {
 		border: 0;
-		border-top: 1px solid var(--leinen);
+		border-top: 1px solid var(--linie);
 		margin: var(--space-2xl) 0;
 	}
 	.tiers {
@@ -48,7 +48,7 @@ const t = copy[locale];
 	}
 	.tier h3 {
 		font-weight: 400;
-		font-size: var(--fs-lg);
+		font-size: var(--fs-sub);
 		letter-spacing: -0.005em;
 	}
 	.tier p {

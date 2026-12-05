@@ -1,32 +1,29 @@
 :root {
+	/* Wall (putz), slab (smoke, platte-hell) and action (akzent). */
+	--putz: #e4dcd3;
+	/* For shades on dark ground: rgba(var(--putz-rgb), 0.72). The opacity
+     property would multiply on nested elements. */
+	--putz-rgb: 228, 220, 211;
+	--smoke: #3e322a;
 	--ink: #191714;
-	--smoke: #221f1b;
+	--graphit: #403b36;
+	--linie: rgba(140, 123, 107, 0.45);
+	--platte-hell: #ede7e0;
+	--akzent: #723531;
 	--stone: #7a7068;
-	--bone: #ede9e1;
-	--ivory: #f5f0eb;
-
-	--graphit: #3a3a36;
-	--asche: #6b665c;
-	--leinen: #d4cfc5;
-
-	--sandstein: #8c7b6b;
-	--terrakotta: #a0806a;
 	--error: #a13a2a;
-
-	--bone-kuehl: #edebe6;
 
 	--font:
 		"Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
 		sans-serif;
-	/* Fluid scale: 400–1280px; 16–19px base; ratios 1.25–1.333.
-     Keep the root font size unchanged so rems respect browser preferences. */
-	--fs-sm: clamp(0.8rem, 0.7587rem + 0.1652vw, 0.8908rem);
-	--fs-base: clamp(1rem, 0.9148rem + 0.3409vw, 1.1875rem);
-	--fs-md: clamp(1.25rem, 1.0987rem + 0.6053vw, 1.5829rem);
-	--fs-lg: clamp(1.5625rem, 1.3136rem + 0.9956vw, 2.1101rem);
-	--fs-xl: clamp(1.9531rem, 1.5624rem + 1.5629vw, 2.8127rem);
-	--fs-xxl: clamp(2.4414rem, 1.8469rem + 2.3781vw, 3.7493rem);
-	--fs-xxxl: clamp(3.0518rem, 2.1672rem + 3.5384vw, 4.9979rem);
+	--fs-display: clamp(2.25rem, 5.4vw, 4.25rem);
+	--fs-section: clamp(1.5rem, 3.2vw, 2.5rem);
+	--fs-sub: clamp(1.0625rem, 1.6vw, 1.375rem);
+	--fs-lead: clamp(1rem, 1.25vw, 1.125rem);
+	--fs-body: 1rem;
+	--fs-meta: 0.875rem;
+	--fs-label: 0.6875rem;
+	--fs-wordmark: 1.0625rem;
 
 	/* Fluid spacing: mobile minima at 400px, desktop maxima at 1280px. */
 	--space-xs: clamp(0.5rem, 0.3864rem + 0.4545vw, 0.75rem);
@@ -36,13 +33,21 @@
 	--space-xl: clamp(2rem, 1.3182rem + 2.7273vw, 3.5rem);
 	--space-2xl: clamp(2.5rem, 1.3636rem + 4.5455vw, 5rem);
 	--space-3xl: clamp(3.5rem, 1.9091rem + 6.3636vw, 7rem);
-	--space-section: clamp(3.5rem, 1rem + 10vw, 9rem);
-	--space-gutter: clamp(1.25rem, -0.9091rem + 8.6364vw, 6rem);
+
+	/* Space signals what the work is worth: two sections are always
+     2 × --section-y apart. */
+	--section-y: clamp(8.5rem, 23.3vh, 15rem);
+	--gutter: clamp(1.5rem, 6vw, 7.5rem);
+	--measure: 62rem;
+	/* Heading to lead, paragraph to paragraph. */
+	--stack: 2.5rem;
+	--header-height: 5.75rem;
+	--usable-height: calc(100dvh - var(--header-height));
 
 	--squircle-radius: 1.25rem;
 	--control-height: 3rem;
 	--control-height-sm: 2.75rem;
-	--control-font-size: var(--fs-sm);
+	--control-font-size: var(--fs-meta);
 	--control-line-height: 1.5;
 	--control-gap: var(--space-xs);
 	--control-padding-x: var(--space-lg);
@@ -56,17 +61,10 @@
 	--motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--motion-scale-icon: 0.85;
 	--motion-distance-reveal: 30px;
-	/* Fixed navigation: 44px controls, vertical padding, and a 1px border. */
-	--header-height: calc(var(--control-height-sm) + 1.75rem + 1px);
-	--usable-height: calc(100dvh - var(--header-height));
-
-	--section-y: var(--space-section);
-	--gutter: var(--space-gutter);
-	--measure: 62rem;
 }
 
-@media (min-width: 861px) {
+@media (prefers-contrast: more) {
 	:root {
-		--header-height: calc(var(--control-height-sm) + 3.5rem + 1px);
+		--linie: var(--stone);
 	}
 }

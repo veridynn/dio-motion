@@ -125,8 +125,8 @@
 		z-index: 100;
 		min-width: 10rem;
 		padding: 0.375rem;
-		border: 1px solid var(--leinen);
-		background: var(--ivory);
+		border: 1px solid var(--linie);
+		background: var(--putz);
 		color: var(--ink);
 		border-radius: var(--squircle-radius);
 		box-shadow: 0 8px 24px rgba(25, 23, 20, 0.12);
@@ -145,8 +145,8 @@
 		border-radius: calc(var(--squircle-radius) - 0.375rem);
 	}
 	:global(.language-option[data-highlighted]) {
-		background: var(--bone);
-		outline: 2px solid var(--asche);
+		background: var(--platte-hell);
+		outline: 2px solid var(--graphit);
 		outline-offset: -2px;
 	}
 	:global(.language-option[data-selected]) {

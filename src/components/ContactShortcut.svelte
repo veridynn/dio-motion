@@ -86,9 +86,9 @@
 		height: 3.75rem;
 		padding: 0;
 		border-radius: 50% 50% 0 50%;
-		border-color: var(--leinen);
+		border-color: var(--linie);
 		background: var(--ink);
-		color: var(--ivory);
+		color: var(--putz);
 		box-shadow: 0 2px 16px rgba(25, 23, 20, 0.14);
 		opacity: var(--shortcut-opacity, 1);
 		transition: background-color var(--motion-duration-fast) var(--motion-ease);

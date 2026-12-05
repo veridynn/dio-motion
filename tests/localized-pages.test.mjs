@@ -141,7 +141,7 @@ for (const [locale, heading, lead, submit] of [
 	for (const text of approvedCopy)
 		assert.ok(html.includes(text), `${locale}: approved copy: ${text}`);
 	const hero = html.match(
-		/<header\b[^>]*class="hero"[^>]*>(.*?)<\/header>/s,
+		/<header\b[^>]*class="hero\b[^"]*"[^>]*>(.*?)<\/header>/s,
 	)?.[1];
 	assert.ok(
 		hero?.includes(
@@ -465,6 +465,28 @@ for (const [file, text] of builtStyles)
 		!/font-style:\s*(italic|oblique)/.test(text),
 		`${file}: Manrope has no italic, so no style may request a slant`,
 	);
+const allStyles = builtStyles.map(([, text]) => text).join("\n");
+for (const [token, value] of [
+	["putz", "#e4dcd3"],
+	["smoke", "#3e322a"],
+	["akzent", "#723531"],
+	["platte-hell", "#ede7e0"],
+])
+	assert.match(
+		allStyles,
+		new RegExp(`--${token}:\\s*${value}`, "i"),
+		`The palette defines --${token} as ${value}`,
+	);
+for (const gone of [
+	"scroll-snap",
+	"--ivory",
+	"--asche",
+	"--leinen",
+	"--sandstein",
+	"--terrakotta",
+	"--bone",
+])
+	assert.ok(!allStyles.includes(gone), `${gone} is no longer in the styles`);
 assert.ok(
 	builtStyles.some(([, text]) =>
 		/(^|[\s},])em\s*\{[^}]*font-style:\s*normal/.test(text),

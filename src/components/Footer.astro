@@ -11,7 +11,7 @@ const { locale } = Astro.props;
 const t = copy[locale];
 ---
 
-<footer class="footer">
+<footer class="footer stein">
 	<div class="footer__cols">
 		<div class="footer__brand">
 			<a class="wordmark" href={routes.home[locale]}>dio motion.</a>
@@ -74,8 +74,6 @@ const t = copy[locale];
 </footer>
 <style>
 	.footer {
-		background: var(--smoke);
-		color: var(--ivory);
 		padding: var(--space-3xl) var(--gutter) var(--space-xl);
 	}
 	.footer__cols {
@@ -93,8 +91,8 @@ const t = copy[locale];
 		width: max-content;
 	}
 	.footer__brand .wordmark {
-		color: var(--ivory);
-		font-size: var(--fs-base);
+		color: var(--putz);
+		font-size: var(--fs-body);
 		font-weight: 500;
 		letter-spacing: 0.01em;
 		text-decoration: none;
@@ -102,24 +100,24 @@ const t = copy[locale];
 	.footer__tagline {
 		margin-top: var(--space-sm);
 		font-weight: 300;
-		font-size: var(--fs-sm);
-		color: var(--ivory);
+		font-size: var(--fs-meta);
+		color: var(--putz);
 		opacity: 0.65;
 	}
 	.footer__label {
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.2em;
-		font-size: var(--fs-sm);
-		color: var(--ivory);
+		font-size: var(--fs-meta);
+		color: var(--putz);
 		opacity: 0.65;
 	}
 	.footer__list {
 		list-style: none;
 		margin: var(--space-xs) 0 0;
 		padding: 0;
-		font-size: var(--fs-sm);
-		color: color-mix(in srgb, var(--ivory) 70%, var(--smoke));
+		font-size: var(--fs-meta);
+		color: color-mix(in srgb, var(--putz) 70%, var(--smoke));
 	}
 	.footer__list :global(a) {
 		display: flex;
@@ -139,7 +137,7 @@ const t = copy[locale];
 			"credit version version";
 		align-items: baseline;
 		gap: var(--space-sm) var(--space-lg);
-		font-size: var(--fs-sm);
+		font-size: var(--fs-meta);
 		color: #aaa49b;
 	}
 	.footer__bottom > :global(a) {

@@ -8,10 +8,7 @@ const { locale } = Astro.props;
 const t = copy[locale];
 ---
 
-<section
-	class="section section--light bridge"
-	id={sectionIds.potential[locale]}
->
+<section class="section bridge" id={sectionIds.potential[locale]}>
 	<div class="bridge__inner center">
 		<h2 class="h-section reveal">{t.bridge}</h2>
 		<p class="lead reveal">{t.bridgeLead}</p>

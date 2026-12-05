@@ -9,7 +9,7 @@ const { locale } = Astro.props;
 const t = copy[locale];
 ---
 
-<section class="section section--light" id={sectionIds.about[locale]}>
+<section class="section" id={sectionIds.about[locale]}>
 	<div class="wrap about">
 		<div class="portrait reveal">
 			<span>Silvo Miguel<br>Personal Trainer · Berlin</span>
@@ -33,7 +33,7 @@ const t = copy[locale];
 	}
 	.portrait {
 		aspect-ratio: 4 / 5;
-		background: var(--bone);
+		background: var(--platte-hell);
 		border-radius: var(--squircle-radius);
 		corner-shape: squircle;
 		display: flex;
@@ -43,10 +43,10 @@ const t = copy[locale];
 		text-align: center;
 	}
 	.portrait span {
-		font-size: var(--fs-sm);
+		font-size: var(--fs-meta);
 		line-height: 1.7;
 		letter-spacing: 0.03em;
-		color: var(--asche);
+		color: var(--graphit);
 	}
 	.about__text > * + * {
 		margin-top: var(--space-lg);

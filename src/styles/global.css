@@ -30,17 +30,16 @@
 	box-sizing: border-box;
 }
 html {
-	scroll-behavior: smooth;
 	overscroll-behavior-x: none;
-	background: var(--smoke);
+	background: var(--putz);
 }
 body {
 	margin: 0;
 	font-family: var(--font);
 	font-weight: 400;
-	font-size: var(--fs-base);
+	font-size: var(--fs-body);
 	line-height: 1.7;
-	background: var(--ivory);
+	background-color: var(--putz);
 	color: var(--ink);
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
@@ -94,7 +93,7 @@ em {
 }
 .btn:hover {
 	background: var(--ink);
-	color: var(--ivory);
+	color: var(--putz);
 }
 
 img,
@@ -118,11 +117,11 @@ picture {
 }
 
 .btn--light {
-	color: var(--ivory);
-	background: color-mix(in srgb, var(--ivory) 12%, transparent);
+	color: var(--putz);
+	background: color-mix(in srgb, var(--putz) 12%, transparent);
 }
 .btn--light:hover {
-	background: var(--ivory);
+	background: var(--putz);
 	color: var(--ink);
 }
 
@@ -164,15 +163,22 @@ picture {
 	}
 }
 
+/* Sections are as high as their content. */
 .section {
 	padding: var(--section-y) var(--gutter);
-	min-height: var(--usable-height);
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
 }
-.section--light {
-	background: var(--ivory);
+/* Dark stone: light over shadow, so the surface varies around its base tone. */
+.stein {
+	background-color: var(--smoke);
+	background-image:
+		url("/textures/stein-licht.webp"), url("/textures/stein-schatten.webp");
+	background-size: 720px 720px;
+	color: var(--putz);
+}
+@media (prefers-contrast: more) {
+	.stein {
+		background-image: none;
+	}
 }
 .wrap {
 	width: 100%;
@@ -185,39 +191,40 @@ picture {
 
 .h-display {
 	font-weight: 200;
-	font-size: var(--fs-xxxl);
+	font-size: var(--fs-display);
 	line-height: 1.1;
 	letter-spacing: -0.015em;
 }
 .h-section {
 	hyphens: manual;
 	font-weight: 300;
-	font-size: var(--fs-xl);
+	font-size: var(--fs-section);
 	line-height: 1.22;
 	letter-spacing: -0.01em;
 }
 .h-sub {
 	font-weight: 500;
-	font-size: var(--fs-md);
+	font-size: var(--fs-sub);
 	line-height: 1.35;
 }
 .lead {
 	font-weight: 400;
-	font-size: var(--fs-md);
+	font-size: var(--fs-lead);
 	line-height: 1.65;
-	color: var(--asche);
+	color: var(--graphit);
+	text-wrap: balance;
 }
 .body {
 	font-weight: 400;
-	font-size: var(--fs-base);
+	font-size: var(--fs-body);
 	line-height: 1.7;
-	color: var(--asche);
+	color: var(--graphit);
 }
 .meta {
 	font-weight: 400;
-	font-size: var(--fs-sm);
+	font-size: var(--fs-meta);
 	letter-spacing: 0.02em;
-	color: var(--asche);
+	color: var(--graphit);
 }
 body {
 	display: flex;
@@ -229,19 +236,15 @@ main {
 	padding-block-start: var(--header-height);
 }
 :focus-visible {
-	outline: 2px solid var(--sandstein);
-	outline-offset: 5px;
+	outline: 2px solid var(--akzent);
+	outline-offset: 4px;
+}
+/* Oxblood would be invisible on dark stone. */
+.stein :focus-visible {
+	outline-color: var(--putz);
 }
 :is(.hero, section[id]) {
 	scroll-margin-top: var(--header-height);
-}
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
-	html:has(main .hero) {
-		scroll-snap-type: y proximity;
-	}
-	main:has(.hero) :is(.hero, .section) {
-		scroll-snap-align: center;
-	}
 }
 .skip-link {
 	position: fixed;
@@ -249,7 +252,7 @@ main {
 	left: 1rem;
 	z-index: 100;
 	padding: 1rem;
-	background: var(--ivory);
+	background: var(--putz);
 	color: var(--ink);
 	transform: translateY(-200%);
 }
@@ -268,9 +271,6 @@ main {
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
 	*,
 	*::before,
 	*::after {
