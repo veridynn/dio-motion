@@ -58,6 +58,12 @@ h3 {
 	overflow-wrap: anywhere;
 	text-wrap: balance;
 }
+/* Manrope has no italic, so emphasis is heavier instead of slanted:
+   400 inside the weight-300 headings, 700 in regular body text. */
+em {
+	font-style: normal;
+	font-weight: bolder;
+}
 
 .btn {
 	display: inline-flex;
