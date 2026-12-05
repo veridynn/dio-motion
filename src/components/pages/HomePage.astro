@@ -8,7 +8,6 @@ import Bridge from "../home/Bridge.astro";
 import ContactCallout from "../home/ContactCallout.astro";
 import Hero from "../home/Hero.astro";
 import Services from "../home/Services.astro";
-import ScrollReveals from "../ScrollReveals.svelte";
 
 interface Props {
 	locale: Locale;
@@ -23,7 +22,6 @@ const t = copy[locale];
 	locale={locale}
 	page="home"
 >
-	<ScrollReveals client:load />
 	<Hero locale={locale} />
 	<Bridge locale={locale} />
 	<Approach locale={locale} />

@@ -49,7 +49,6 @@
 	href={routes.contact[locale]}
 	aria-hidden={visibleOpacity === 0 ? true : undefined}
 	tabindex={visibleOpacity === 0 ? -1 : 0}
-	data-astro-reload
 	onfocus={() => {
 		focused = true;
 	}}

@@ -257,6 +257,11 @@ main {
 :is(.hero, section[id]) {
 	scroll-margin-top: var(--header-height);
 }
+/* An anchor ride focuses its section so Tab continues there; that is not a
+   control and gets no ring. */
+section[tabindex="-1"]:focus {
+	outline: none;
+}
 .skip-link {
 	position: fixed;
 	top: 1rem;
@@ -270,16 +275,14 @@ main {
 .skip-link:focus {
 	transform: none;
 }
-@media (min-width: 861px) {
-	.reveal.is-pending {
-		opacity: 0;
-		transform: translateY(var(--motion-distance-reveal));
-	}
-	.reveal.is-in {
-		transition:
-			opacity var(--motion-duration-reveal) var(--motion-ease-out),
-			transform var(--motion-duration-reveal) var(--motion-ease-out);
-	}
+.reveal.is-pending {
+	opacity: 0;
+	transform: translateY(var(--motion-distance-reveal));
+}
+.reveal.is-in {
+	transition:
+		opacity var(--motion-duration-reveal) ease-out,
+		transform var(--motion-duration-reveal) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
 	*,
