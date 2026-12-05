@@ -24,7 +24,7 @@ checks and record project overrides in the relevant guide.
 
 | Changed behavior | Required verification |
 | --- | --- |
-| Astro, Svelte, or TypeScript | `pnpm check` |
+| Astro, Svelte, or TypeScript | `pnpm check` and `pnpm knip` |
 | Contact validation or delivery | Also `pnpm test` |
 | Routes, translations, anchors, or rendered content | Also `pnpm test:pages` (build included) |
 | Other built-site changes | `pnpm build` unless covered above |

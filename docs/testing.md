@@ -7,6 +7,7 @@
 | Command | Coverage |
 | --- | --- |
 | `pnpm check` | Biome formatting, lint, and imports; Astro/Svelte/TypeScript diagnostics. No browser execution. |
+| `pnpm knip` | Unused files, exports, types, and dependencies, plus packages used but not listed. Also runs as the [pre-push hook](development.md#tooling-and-file-ownership). |
 | `pnpm test` | [Contact helpers](../tests/contact-form.test.mjs): validation, Form.taxi delivery payloads, response failures, and local draft storage. Fetch and storage are mocked; no email is sent. |
 | `pnpm test:pages` | Builds and [inspects localized HTML](../tests/localized-pages.test.mjs): routes, metadata, anchors, form markup, island directives, and redirect files. Configured builds also check the Form.taxi endpoint. |
 | `pnpm test:deployments` | [Deployment reporting](../tests/deployments.test.mjs): real build results, preview/production labels, failures, retries, reruns, and rejection of stale or untrusted checks. GitHub is mocked; no deployment is created. |

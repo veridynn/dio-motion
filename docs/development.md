@@ -26,6 +26,8 @@ CSS diagnostics remain enabled.
 
 - Astro generates ignored `dist/` and `.astro/`; edit source and regenerate.
 - pnpm owns `pnpm-lock.yaml`; update it through pnpm. CI uses frozen installs.
+- `pnpm install` points Git at [.githooks](../.githooks/pre-push), whose pre-push
+  hook runs `pnpm knip` and blocks the push on findings. CI runs it too.
 - Skill tooling owns `skills-lock.json`; update it through that tooling when
   installed skills change.
 - `CLAUDE.md` links to `AGENTS.md`; edit the root guide once.
