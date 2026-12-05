@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 const commit = process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "";
 const preview = process.env.CF_PAGES_BRANCH !== "prod";
+const germanOnly = ["/impressum/", "/datenschutz/"];
 
 function checkVersion(html, locale) {
 	assert.ok(
@@ -382,79 +383,87 @@ for (const [locale, heading, lead, submit] of [
 		if (/\.[a-z0-9]+$/.test(target)) continue;
 		assert.ok(
 			locale === "en"
-				? target.startsWith("/en")
+				? target.startsWith("/en") || germanOnly.includes(`${target}/`)
 				: !target.startsWith("/en") && !target.startsWith("/de"),
 			`${locale}: ${href} stays in the same language`,
 		);
 		assert.ok(readFileSync(`dist${target}/index.html`, "utf8").length);
 	}
 }
-for (const [de, en, deHeading, enHeading] of [
-	["/impressum/", "/en/legal-notice/", "Impressum", "Legal notice"],
-	[
-		"/datenschutz/",
-		"/en/privacy-policy/",
-		"Datenschutzerklärung",
-		"Privacy policy",
-	],
+for (const [path, heading] of [
+	["/impressum/", "Impressum"],
+	["/datenschutz/", "Datenschutzerklärung"],
 ]) {
-	for (const [locale, path, heading, alternate] of [
-		["de", de, deHeading, en],
-		["en", en, enHeading, de],
-	]) {
-		const html = readFileSync(`dist${path}index.html`, "utf8");
-		checkVersion(html, locale);
-		const home = readFileSync(
-			`dist${locale === "de" ? "/" : "/en/"}index.html`,
-			"utf8",
-		);
-		assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
-		assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`));
-		assert.ok(
-			html.includes(`rel="canonical" href="https://diomotion.com${path}"`),
-		);
-		assert.ok(html.includes(`hreflang="de" href="https://diomotion.com${de}"`));
-		assert.ok(html.includes(`hreflang="en" href="https://diomotion.com${en}"`));
-		assert.ok(
-			html
-				.match(/<noscript[^>]*>.*?<\/noscript>/s)?.[0]
-				.includes(`href="${alternate}"`),
-			"Legal language fallback stays on the corresponding page",
-		);
-		for (const page of [html, home]) {
-			assert.ok(
-				page
-					.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1]
-					.includes(`href="${path}"`),
-				"Footer links to the localized legal page",
-			);
-		}
-		assert.match(
-			html,
-			/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
-			"Legal navigation renders with the light surface before hydration",
-		);
-		assert.ok(
-			!html.includes("<form"),
-			"Empty legal pages contain no contact form",
-		);
-		assert.ok(
-			!html
-				.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1]
-				.includes(`#${locale === "de" ? "kontakt" : "contact"}`),
-			"Legal page headers omit the enquiry button",
+	const html = readFileSync(`dist${path}index.html`, "utf8");
+	checkVersion(html, "de");
+	assert.match(html, /<html[^>]*lang="de"/);
+	assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`));
+	assert.ok(
+		html.includes(`rel="canonical" href="https://diomotion.com${path}"`),
+	);
+	assert.ok(
+		!html.includes('rel="alternate"'),
+		"German-only legal pages announce no language alternates",
+	);
+	assert.ok(
+		html.match(/<noscript[^>]*>.*?<\/noscript>/s)?.[0].includes('href="/en/"'),
+		"English on a German-only legal page leads to the English homepage",
+	);
+	for (const home of ["/", "/en/"]) {
+		const link = readFileSync(`dist${home}index.html`, "utf8")
+			.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1]
+			.match(new RegExp(`<a\\b[^>]*href="${path}"[^>]*>`))?.[0];
+		assert.ok(link, `${home} footer links to ${path}`);
+		assert.equal(
+			link.includes('hreflang="de"'),
+			home === "/en/",
+			`${home} footer marks only the cross-language legal link`,
 		);
 	}
+	assert.match(
+		html,
+		/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
+		"Legal navigation renders with the light surface before hydration",
+	);
+	assert.ok(!html.includes("<form"), "Legal pages contain no contact form");
+	assert.ok(
+		!html.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1].includes("#kontakt"),
+		"Legal page headers omit the enquiry button",
+	);
 }
+const legalNotice = readFileSync("dist/impressum/index.html", "utf8")
+	.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1]
+	.replace(/<!--.*?-->/gs, "");
+assert.equal(
+	legalNotice
+		.replace(/<(?:br|\/?(?:p|h1|div|section))\b[^>]*>/g, " ")
+		.replace(/<[^>]+>/g, "")
+		.replace(/\s+/g, " ")
+		.trim(),
+	"Impressum Silvo Dionisio c/o Strive for More Grolmanstraße 20 10623 Berlin E-Mail: silvo@diomotion.com Kontaktformular USt-IdNr.: DE341845176",
+	"Legal notice shows the approved text verbatim",
+);
+assert.match(
+	legalNotice,
+	/<a\b[^>]*href="\/#kontakt"[^>]*>\s*Kontaktformular\s*<\/a>/,
+	"Legal notice links to the current contact section",
+);
+assert.match(
+	legalNotice,
+	/<a\b[^>]*href="mailto:silvo@diomotion\.com"[^>]*>\s*silvo@diomotion\.com\s*<\/a>/,
+	"Legal notice email is a mail link without an external-link icon",
+);
 assert.match(readFileSync("dist/de/index.html", "utf8"), /url=\//);
 for (const [path, target] of [
 	["kontakt", "/#kontakt"],
 	["de/kontakt", "/#kontakt"],
 	["en/contact", "/en/#contact"],
+	["en/legal-notice", "/impressum/"],
+	["en/privacy-policy", "/datenschutz/"],
 ]) {
 	assert.ok(
 		readFileSync(`dist/${path}/index.html`, "utf8").includes(`url=${target}`),
-		`${path} redirects to the contact section`,
+		`${path} redirects to ${target}`,
 	);
 }
 console.log(

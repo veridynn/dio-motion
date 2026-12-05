@@ -19,5 +19,7 @@ export default defineConfig({
 		"/kontakt": "/#kontakt",
 		"/de/kontakt": "/#kontakt",
 		"/en/contact": "/en/#contact",
+		"/en/legal-notice": "/impressum/",
+		"/en/privacy-policy": "/datenschutz/",
 	},
 });

@@ -4,10 +4,11 @@
 	import { onMount } from "svelte";
 	import {
 		copy,
+		hasTranslation,
 		type Locale,
+		languageRoute,
 		localizeHash,
 		type Page,
-		routes,
 	} from "../lib/i18n";
 
 	let { locale, page }: { locale: Locale; page: Page } = $props();
@@ -24,7 +25,10 @@
 	async function switchLanguage(next: string) {
 		if (next !== "de" && next !== "en") return;
 		if (next === locale) return;
-		const { scrollX: left, scrollY: top } = window;
+		// A page without translation leads to the homepage, which starts at the top.
+		const { scrollX: left, scrollY: top } = hasTranslation(page)
+			? window
+			: { scrollX: 0, scrollY: 0 };
 		const restoreScroll = () =>
 			window.scrollTo({ left, top, behavior: "instant" });
 		document.addEventListener("astro:after-swap", restoreScroll, {
@@ -32,7 +36,7 @@
 		});
 		try {
 			await navigate(
-				routes[page][next] +
+				languageRoute(page, next) +
 					location.search +
 					localizeHash(location.hash, next),
 			);
@@ -104,7 +108,7 @@
 >
 <noscript>
 	<a
-		href={routes[page][locale === "de" ? "en" : "de"]}
+		href={languageRoute(page, locale === "de" ? "en" : "de")}
 		lang={locale === "de" ? "en" : "de"}
 	>
 		{locale === "de" ? "English" : "Deutsch"}

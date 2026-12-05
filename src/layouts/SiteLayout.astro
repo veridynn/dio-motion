@@ -3,7 +3,13 @@ import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.svelte";
-import { copy, type Locale, type Page, routes } from "../lib/i18n";
+import {
+	copy,
+	hasTranslation,
+	type Locale,
+	type Page,
+	routes,
+} from "../lib/i18n";
 import { commit, preview, version } from "../lib/version";
 
 interface Props {
@@ -13,6 +19,9 @@ interface Props {
 	page: Page;
 }
 const { title, description, locale, page } = Astro.props;
+const alternates = hasTranslation(page)
+	? { de: routes[page].de, en: routes[page].en, "x-default": routes[page].de }
+	: {};
 ---
 
 <!doctype html>
@@ -36,21 +45,9 @@ const { title, description, locale, page } = Astro.props;
 			crossorigin
 		>
 		<link rel="canonical" href={new URL(routes[page][locale], Astro.site)}>
-		<link
-			rel="alternate"
-			hreflang="de"
-			href={new URL(routes[page].de, Astro.site)}
-		>
-		<link
-			rel="alternate"
-			hreflang="en"
-			href={new URL(routes[page].en, Astro.site)}
-		>
-		<link
-			rel="alternate"
-			hreflang="x-default"
-			href={new URL(routes[page].de, Astro.site)}
-		>
+		{Object.entries(alternates).map(([hreflang, path]) => (
+			<link rel="alternate" {hreflang} href={new URL(path, Astro.site)}>
+		))}
 		<ClientRouter />
 		<title>{title}</title>
 	</head>

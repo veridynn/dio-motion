@@ -1,5 +1,30 @@
 ---
 import LegalPage from "../components/pages/LegalPage.astro";
+import { routes } from "../lib/i18n";
 ---
 
-<LegalPage locale="de" page="legal" />
+<LegalPage locale="de" page="legal">
+	<p class="body">
+		Silvo Dionisio<br>
+		c/o Strive for More<br>
+		Grolmanstraße 20<br>
+		10623 Berlin
+	</p>
+	<p class="body">
+		E-Mail:{" "}
+		<a class="text-link" href="mailto:silvo@diomotion.com"
+			>silvo@diomotion.com</a
+		><br>
+		<a class="text-link" href={routes.contact.de}>Kontaktformular</a>
+	</p>
+	<p class="body">USt-IdNr.: DE341845176</p>
+</LegalPage>
+
+<style>
+	p {
+		margin-top: var(--space-md);
+	}
+	a {
+		color: inherit;
+	}
+</style>
