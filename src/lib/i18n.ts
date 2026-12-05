@@ -141,10 +141,7 @@ export const copy = {
 				"Nutrition",
 				"Quality, variety, enjoyment. Nutrition that fits your life – and that you can keep up.",
 			],
-			[
-				"Rest",
-				"Rest isn’t a luxury. It’s the foundation – the space where change happens.",
-			],
+			["Rest", "Rest is the foundation: the space where change happens."],
 		],
 		assessment: "Initial assessment",
 		assessmentLead:
@@ -167,7 +164,7 @@ export const copy = {
 		message: "Message",
 		sendMessage: "Send enquiry",
 		sending: "Sending…",
-		formPreview: "This is a preview – your enquiry has not been sent.",
+		formPreview: "This is a preview, so your enquiry has not been sent.",
 		optional: "(optional)",
 		formSuccess: "Received.",
 		directEmail: "Or email me directly.",
