@@ -20,16 +20,20 @@ const external =
 <style>
 	/* The footer sets the hover colour and the point a link grows from. */
 	a {
+		position: relative;
 		display: inline-block;
-		/* The tap area reaches 44px without moving the lines apart. */
-		padding: 0.875rem 0;
-		margin: -0.875rem 0;
 		color: inherit;
 		text-decoration: none;
 		transform-origin: var(--link-origin, center);
 		transition:
 			color var(--motion-duration-link) var(--motion-ease),
 			transform var(--motion-duration-link) ease-out;
+	}
+	/* The tap area reaches 44px; the focus ring stays close to the text. */
+	a::after {
+		position: absolute;
+		inset: -0.875rem 0;
+		content: "";
 	}
 	a:focus-visible {
 		color: var(--link-hover, var(--putz));
