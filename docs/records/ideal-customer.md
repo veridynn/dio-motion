@@ -9,9 +9,6 @@ Who the site speaks to, as Silvo has confirmed it. Open questions are in
   as the bridge section says. That describes an attitude, so the copy addresses
   nobody by label.
   ([website guideline, section 2][guideline])
-- Dio Motion grows by recommendation. Someone hears the name and looks it up
-  to check whether what they were told holds.
-  ([website guideline, section 1][guideline])
 - People may write about an injury. Silvo does not want a line on the form
   asking them to leave health details out, because it would put off exactly
   those people. ([#11, 1 December][health])
@@ -19,10 +16,10 @@ Who the site speaks to, as Silvo has confirmed it. Open questions are in
 ## Website implications
 
 - Don't name target groups such as age, sport or life stage in the copy.
-- Visitors arrive trusting a recommendation. The page confirms that trust and
-  leaves out pain points and statistics.
+- Leave out pain points and statistics; the [website goals](website-goals.md)
+  explain why.
 - The contact form must accept health details. The delivery route and consent
-  are decided in [#11](https://github.com/veridynn/dio-motion/issues/11).
+  are still open in [#11](https://github.com/veridynn/dio-motion/issues/11).
 - Tone of voice belongs to [#14](https://github.com/veridynn/dio-motion/issues/14)
   and the [website guideline, section 5][guideline].
 
