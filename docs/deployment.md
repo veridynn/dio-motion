@@ -47,10 +47,12 @@ go-ahead and must keep the Google mail records unchanged:
 
 To launch the domain:
 
-1. Attach `diomotion.com` and `www.diomotion.com` as custom domains of the Pages
-   project. This replaces the apex `A`/`AAAA` records that point to IONOS.
-2. Redirect `www.diomotion.com/*` to `https://diomotion.com/*` with a 301 Bulk
-   Redirect that keeps path and query. A Pages `_redirects` file cannot redirect
+1. Attach `diomotion.com` as a custom domain of the Pages project. This replaces
+   the apex `A`/`AAAA` records that point to IONOS.
+2. Redirect `www.diomotion.com` to `https://diomotion.com` as in Cloudflare's
+   [www redirect guide](https://developers.cloudflare.com/pages/how-to/www-redirect/):
+   a 301 Bulk Redirect that keeps path and query, and a proxied placeholder
+   record `A www 192.0.2.1`. A Pages `_redirects` file cannot redirect
    [between hostnames](https://developers.cloudflare.com/pages/configuration/redirects/).
 3. Check that the mail records are unchanged, send a test mail, and open `/` and
    `/en/` on both hostnames.
