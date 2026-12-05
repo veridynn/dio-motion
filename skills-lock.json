@@ -33,6 +33,13 @@
       "skillPath": "SKILL.md",
       "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914"
     },
+    "modern-web-guidance": {
+      "source": "GoogleChrome/modern-web-guidance",
+      "ref": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "sourceType": "github",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002"
+    },
     "performance": {
       "source": "addyosmani/web-quality-skills",
       "ref": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
