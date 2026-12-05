@@ -53,7 +53,10 @@ These apply to every agent, including the coordinator and the improver.
    your session. Do not write code before it arrives.
 7. Implement with `superpowers:test-driven-development` where the behaviour is
    testable. After three failed fixes, consult the advisor before a fourth
-   attempt.
+   attempt. For any new or changed public copy, in German or English, run the
+   [humanizer](../.agents/skills/humanizer/SKILL.md) skill on it. If it
+   suggests changing a string the product owner already approved, list that
+   under `Open questions` instead of applying it.
 8. Run the [required checks](../AGENTS.md#verification) and `pnpm knip`, then
    follow `superpowers:verification-before-completion`.
 9. Consult the advisor on the finished work and address its findings.
