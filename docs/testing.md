@@ -18,8 +18,8 @@ HTTP redirects. Contact mocks do not prove provider spam filtering, actual
 receipt, or timeout expiry. No contact-provider script is loaded. No-JavaScript
 delivery and provider account settings need separate verification.
 
-Page checks also verify build metadata, the compact footer version, and the
-translated preview tooltip on every content route. To exercise Cloudflare's
+Page checks also verify build metadata on every content route and, in preview
+builds only, the compact footer version with its translated tooltip. To exercise Cloudflare's
 production and preview branches locally,
 run `pnpm test:pages` with `CF_PAGES_BRANCH=prod` or `CF_PAGES_BRANCH=dev` and
 `CF_PAGES_COMMIT_SHA` set to a full commit SHA. Release mocks do not prove the live
@@ -37,6 +37,11 @@ After contact or navigation changes, check both languages on desktop and mobile:
   [navigation persistence contract](architecture.md#state-across-navigation).
 - Submit invalid fields, then correct and retry. Check focus and error announcements.
 - Exercise keyboard controls and reduced motion for affected interactions.
+- Timed motion (spring, reveals, entry, view transitions) only runs while the
+  browser renders frames: read durations from `document.getAnimations()` in a
+  headless `agent-browser` session, not in a hidden pane.
+- Preview builds without a form code simulate the result: sending shows the
+  success message without a request, and `?form=error` shows the failure message.
 - For delivery changes, block external submissions and use mocked responses to
   check success, failure and retry. Check that a reload empties the form and that
   nothing is written to browser storage. Follow

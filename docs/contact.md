@@ -28,12 +28,16 @@ Confirm expected volume and quota handling before launch. See the provider's
 
 [ContactForm.svelte](../src/components/ContactForm.svelte) submits directly from
 the browser using the schemas and delivery helpers in
-[contact.ts](../src/lib/contact.ts). Missing or invalid codes disable delivery.
+[contact.ts](../src/lib/contact.ts). Missing or invalid codes disable delivery:
+a preview build then shows the success message without sending anything (or the
+failure message with `?form=error`), and a production build shows the failure
+message with the email address.
 
 Keep native field limits aligned with schema limits. Validate before submission,
 then send `FormData` with `Accept: application/json`. Only HTTP 200 with the JSON
 boolean `success: true` confirms provider acceptance; it does not prove inbox
-delivery. Failed attempts keep the entered text for retry. No provider or spam script
+delivery. The section then shows the result alone (see
+[design](design.md#motion)). Failed attempts keep the entered text for retry. No provider or spam script
 loads before submission. See [JavaScript submissions](https://docs.form.taxi/de/javascript)
 and [functional fields](https://docs.form.taxi/de/functional-fields).
 

@@ -29,13 +29,8 @@
 	--cap-height: 0.72;
 
 	/* Fluid spacing: mobile minima at 400px, desktop maxima at 1280px. */
-	--space-xs: clamp(0.5rem, 0.3864rem + 0.4545vw, 0.75rem);
-	--space-sm: clamp(0.75rem, 0.6364rem + 0.4545vw, 1rem);
 	--space-md: clamp(1rem, 0.7727rem + 0.9091vw, 1.5rem);
 	--space-lg: clamp(1.5rem, 1.2727rem + 0.9091vw, 2rem);
-	--space-xl: clamp(2rem, 1.3182rem + 2.7273vw, 3.5rem);
-	--space-2xl: clamp(2.5rem, 1.3636rem + 4.5455vw, 5rem);
-	--space-3xl: clamp(3.5rem, 1.9091rem + 6.3636vw, 7rem);
 
 	/* Space signals what the work is worth: two sections are always
      2 × --section-y apart. */
@@ -45,16 +40,9 @@
 	/* Heading to lead, paragraph to paragraph. */
 	--stack: 2.5rem;
 	--header-height: 5.75rem;
-	--usable-height: calc(100dvh - var(--header-height));
 
 	--squircle-radius: 1.25rem;
-	--control-height: 3rem;
 	--control-height-sm: 2.75rem;
-	--control-font-size: var(--fs-meta);
-	--control-line-height: 1.5;
-	--control-gap: var(--space-xs);
-	--control-padding-x: var(--space-lg);
-	--control-padding-x-sm: var(--space-md);
 	--motion-duration-fast: 160ms;
 	--motion-duration-press: 100ms;
 	--motion-duration-normal: 240ms;

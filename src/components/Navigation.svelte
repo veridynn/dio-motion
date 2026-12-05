@@ -41,6 +41,8 @@
 		position: fixed;
 		inset: 0 0 auto 0;
 		z-index: 50;
+		/* Stands still while the page behind it changes. */
+		view-transition-name: navigation;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;

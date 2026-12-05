@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { navigate } from "astro:transitions/client";
+	import {
+		navigate,
+		type TransitionBeforeSwapEvent,
+	} from "astro:transitions/client";
 	import languagesIcon from "../assets/icons/languages.svg?raw";
 	import { type Locale, localizeHash, type Page, routes } from "../lib/i18n";
 
@@ -23,11 +26,23 @@
 		const { scrollX: left, scrollY: top } = window;
 		const restoreScroll = () =>
 			window.scrollTo({ left, top, behavior: "instant" });
+		// Selects the cross-fade in place instead of the page change. The swap
+		// replaces the root's attributes, so the new page is marked again.
+		const root = document.documentElement;
+		const mark = () => root.setAttribute("data-language-switch", "");
+		const unmark = () => root.removeAttribute("data-language-switch");
+		let transition: Promise<void> | undefined;
+		const follow = (event: TransitionBeforeSwapEvent) => {
+			transition = event.viewTransition.finished;
+		};
 		const settle = () => {
+			mark();
 			restoreScroll();
 			// A language change is not an arrival: the hero stays where it lies.
 			document.querySelector(".hero-wrap")?.classList.add("is-settled");
 		};
+		mark();
+		document.addEventListener("astro:before-swap", follow, { once: true });
 		document.addEventListener("astro:after-swap", settle, { once: true });
 		try {
 			await navigate(
@@ -42,7 +57,9 @@
 			restoreScroll();
 			toggle.focus({ preventScroll: true });
 		} finally {
+			document.removeEventListener("astro:before-swap", follow);
 			document.removeEventListener("astro:after-swap", settle);
+			void (transition ?? Promise.resolve()).then(unmark, unmark);
 		}
 	}
 </script>

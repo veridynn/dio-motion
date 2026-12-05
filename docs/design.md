@@ -1,64 +1,107 @@
 # Design constraints
 
-[tokens.css](../src/styles/tokens.css) owns shared design tokens, including the
-responsive navigation height. [global.css](../src/styles/global.css) imports them
-and owns base styles and shared controls.
+The site follows the product owner's visual system: a light wall (`--putz`),
+dark stone slabs (`--smoke` with the stone texture) and one colour for action
+(`--akzent`). [tokens.css](../src/styles/tokens.css) owns the palette, type
+scale, spacing and motion tokens. [global.css](../src/styles/global.css) imports
+them and owns base styles, shared controls, scroll reveals and view transitions.
 
-Use [Icon.astro](../src/components/Icon.astro) for icons, with `name="github"`
-or `name="external-link"`. Add `inline` when an icon sits in text: the shared
-`.icon--inline` style sets a `1.1em` size, `vertical-align: middle`, and a
-`0.25em` margin on both inline sides (a typical word-space width). SVG artwork
-stays in [src/assets/icons](../src/assets/icons/).
+## Surfaces and type
 
-[Link.astro](../src/components/Link.astro) uses `text-decoration: underline`
-with a `0.2em` offset directly on the link.
-
-Manrope has no italic, so no style sets `font-style: italic`; the browser would
-fake the slant. `<em>` stays upright and takes `font-weight: bolder` in
-[global.css](../src/styles/global.css): weight 400 inside the weight-300 section
-headings, weight 700 in body text of weight 400 or 500. The footer tagline is
-plain upright text without emphasis.
-
-Adjust motion centrally with its `--motion-duration-*`, `--motion-ease*`, and
-`--motion-distance-*` and `--motion-scale-icon` tokens. Contact-error feedback
-converts the computed normal duration from seconds or milliseconds to the
-milliseconds required by the Web Animations API. External-link icons fade and grow from a slightly smaller size
-on desktop hover or keyboard focus; mobile and tablet keep them static. Reduced
-motion removes transitions and displacement.
-
-[AboutHeading.svelte](../src/components/AboutHeading.svelte) keeps one fixed prefix
-and cycles its three suffixes downwards using the shared word-duration token.
-Screen readers receive one complete
-static heading; reduced motion and no JavaScript display all three words without
-animation. Keep the suffix area wide enough for the longest word to avoid shifts.
-
-Contact fields use transparent surfaces with only a bottom border. Keep each real
-label associated with its control: it occupies the placeholder position when
-empty and moves above the value on focus, filled input or autofill. Labels remain
-smaller than the input text. The message starts at one line and grows to the
-existing eight-line limit before scrolling internally; native `field-sizing`
-handles this where supported, with a JavaScript measurement fallback.
-
-Contact actions stack at narrow widths: the full-width submit button comes first,
-followed by the full-width email hint. From 861px, the email hint sits on the left
-and the submit button on the right in one row.
-
-The contact entrance reserves its final layout before revealing the form. On
-desktop the introduction starts centred and moves left; on narrow screens it
-stays above the form. Reveal when the introduction reaches the viewport, once.
-Keyboard navigation and reduced motion expose the form immediately without
-moving focus. Without JavaScript, render the ordinary visible contact layout.
-
-- Fixed-navigation height feeds page offsets, anchor margins, and usable viewport
-  height. Keep its calculation and breakpoint aligned with
-  [Navigation.svelte](../src/components/Navigation.svelte), or anchors land behind it.
-- Compact controls retain a 44px minimum height at the default browser font size.
-  Error styling must not change field dimensions. Email/message error slots reserve
-  localized text so wrapping does not shift the form; retain their `aria-hidden`
-  sizing copies and separate live messages.
-- Preserve the ordinary rounded-corner fallback for `corner-shape: squircle`.
-- Focus must expose pending reveals and keep the fading contact shortcut visible.
-  Reduced motion disables snapping, smooth scrolling, transitions, and field shakes;
-  the global transition override must continue to beat scoped component styles.
+- The wall carries text in `--ink` and `--graphit`. Dark means stone: the hero
+  slab and the footer use `.stein`, which lays
+  [two texture layers](../public/textures/) over `--smoke`. On stone, text is
+  `--putz` or a shade of it written as `rgba(var(--putz-rgb), …)`; `opacity`
+  would multiply on nested elements.
+- Manrope is the only typeface. It has no italic, so no style sets
+  `font-style: italic`; the browser would fake the slant. `<em>` stays upright
+  and takes `font-weight: bolder`.
+- Two sections are always `2 × --section-y` apart. Sections are as high as their
+  content; nothing snaps.
+- Buttons are small slabs (`.btn`): `--platte-hell` surface, `--akzent` border
+  and label, filled with `--akzent` on hover and while pressed. Preserve the
+  ordinary rounded-corner fallback for `corner-shape: squircle`.
+- `.text-link` is the inline link on the wall. [Link.astro](../src/components/Link.astro)
+  is the footer link: no underline, 44px tap area, and the footer sets its hover
+  colour (`--link-hover`) and the point it grows from (`--link-origin`).
+- Use [Icon.astro](../src/components/Icon.astro) for icons, with `name="github"`
+  or `name="external-link"`. Add `inline` when an icon sits in text. SVG artwork
+  stays in [src/assets/icons](../src/assets/icons/).
 - Preserve the self-hosted Manrope [SIL Open Font License](../public/fonts/manrope/OFL.txt)
   when redistributing fonts.
+
+## Navigation
+
+- The navbar always stands on the wall. It is transparent at the top and gets
+  the wall colour with a `--linie` border once the page runs under it. Its height
+  (`--header-height`) feeds the hero height and every anchor's `scroll-margin-top`;
+  change them together, or anchors land behind it.
+- The language toggle is one link that names the other language in that
+  language. It works without JavaScript.
+- Below 861px the contact button floats at the bottom and fades out before the
+  contact section. Keyboard focus keeps it visible.
+- Compact controls keep a 44px tap area at the default browser font size.
+
+## Motion
+
+Motion uses `opacity` and `transform` only. Hover transitions that move
+something sit inside `@media (hover: hover)`.
+
+- **Hero.** The slab lands once per page load and its shadow drifts a little
+  while the page scrolls. A language switch marks the new hero `is-settled`, so
+  the arrival does not replay.
+- **Anchors.** [PageMotion.svelte](../src/components/PageMotion.svelte) scrolls
+  same-page links with a critically damped spring
+  ([motion.ts](../src/lib/motion.ts)) to the position a native jump reaches, then
+  focuses the target. Wheel, touch and scroll keys cancel it. During a ride
+  `<html>` carries `is-riding` and reveals and the hero shadow rest; `ride-end`
+  fires on `document` afterwards. The skip link is left to the browser.
+- **Reveals.** `.reveal` elements fade up at every width. An element that leaves
+  below the window is armed again; one that leaves above stays. Content already
+  in view after a ride or a language switch stands at once.
+- **About heading.** [AboutHeading.svelte](../src/components/AboutHeading.svelte)
+  keeps a fixed prefix and rolls its three words upwards. Screen readers get one
+  complete static heading. A button that is visible on keyboard focus pauses the
+  roll; so do a resting pointer and a tap. Keep the word field as wide as the
+  longest word.
+- **Contact entry.** From 861px the introduction first stands centred, measured
+  on its set text, then moves left while the form fades in. The waiting form is
+  only transparent: never `inert`, hidden from assistive technology or blocked.
+  Focus inside it starts the entry at once. Nothing moves focus.
+- **Contact result.** After sending, the section's content fades out and the
+  message stands alone at the height of the window's middle, inside the section
+  ([`messageOffset`](../src/lib/motion.ts)). The section keeps its height and
+  nothing scrolls. Focus moves to the message heading, so it is read once; there
+  is no live region.
+- **Page and language changes.** View transitions. Between pages the old page
+  fades out, then the new one fades in, while the navbar stands still. A language
+  switch sets `data-language-switch` on `<html>`: both versions cross-fade in
+  place, and the blocks are named for that change only, so one whose height
+  differs glides. Do not use view transitions inside the contact section: a
+  running transition blocks clicks on the whole page.
+
+## Contact fields
+
+- Fields are transparent with a `--linie` underline. Each real label stands
+  above its field in label style. From 861px the capitals of the first label
+  touch the x-height of the heading: both columns share their first baseline and
+  the form is offset by Manrope's `--x-height` and `--cap-height` ratios.
+- Focus doubles the underline in `--akzent`; the fields have no other focus ring.
+  Errors keep `--error` and must not change field dimensions: every field has a
+  reserved error slot, and the email and message slots hold an `aria-hidden`
+  sizing copy next to the live message.
+- The message starts at one line and grows to eight before it scrolls; native
+  `field-sizing` handles this where supported, with a measurement fallback.
+- The send button is full width below 861px. While sending it keeps its label at
+  half opacity. The email alternative follows below it.
+
+## Preferences
+
+- **Reduced motion:** no arrival, reveals, word roll, spring, entry, fades or
+  view transitions; every element is in its final state from the start. The
+  global transition override must keep beating scoped component styles. View
+  transition animations are opted into with `prefers-reduced-motion: no-preference`.
+- **More contrast:** `--linie` becomes `--stone`, the stone texture is dropped,
+  the scrolled navbar gets an `--ink` border and muted footer text becomes `--putz`.
+- **No JavaScript:** the final layout, all three About words, a visible form and
+  ordinary anchor jumps.
