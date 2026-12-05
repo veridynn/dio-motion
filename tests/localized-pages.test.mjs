@@ -22,7 +22,11 @@ function checkVersion(html, locale) {
 	);
 	const label = `v${version}${commit ? `+${commit.slice(0, 7)}` : ""}`;
 	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
-	assert.ok(footer?.includes(`data-site-version="${version}"`));
+	assert.equal(
+		footer?.includes(`data-site-version="${version}"`),
+		preview,
+		"Only preview builds show their version in the footer",
+	);
 	const links = [...footer.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].filter(
 		([, attributes]) => attributes.includes("text-link"),
 	);
@@ -52,9 +56,10 @@ function checkVersion(html, locale) {
 		assert.ok(icon.includes('aria-hidden="true"'));
 		assert.ok(icon.includes('focusable="false"'));
 	}
-	assert.ok(
+	assert.equal(
 		footer.includes(label),
-		"Footer identifies this build with a compact version and commit",
+		preview,
+		"A preview footer identifies its build with a compact version and commit",
 	);
 	if (preview)
 		assert.ok(
@@ -62,6 +67,13 @@ function checkVersion(html, locale) {
 			"Preview status stays available in the localized tooltip",
 		);
 	else assert.ok(!footer.includes("Vorschau") && !footer.includes("Preview"));
+	assert.ok(
+		footer.includes(
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
+		),
+		"The footer offers the email address",
+	);
+	assert.match(footer, />Berlin</, "The footer names the city");
 }
 
 function checkLanguageToggle(html, locale, target) {
@@ -420,9 +432,10 @@ for (const [locale, heading, lead, submit] of [
 		? ["potenzial", "ansatz", "leistungen", "ueber-mich", "kontakt"]
 		: ["potential", "approach", "services", "about", "contact"]) {
 		assert.ok(html.includes(`id="${id}"`), `${locale}: section ${id} exists`);
-		assert.ok(
+		assert.equal(
 			footer?.includes(`href="${home}#${id}"`),
-			`${locale}: footer links to ${id}`,
+			id !== "potenzial" && id !== "potential",
+			`${locale}: the footer links to every section but the bridge (${id})`,
 		);
 	}
 	for (const id of locale === "de"
