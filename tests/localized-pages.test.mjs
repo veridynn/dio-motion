@@ -436,7 +436,8 @@ const legalNotice = readFileSync("dist/impressum/index.html", "utf8")
 	.replace(/<!--.*?-->/gs, "");
 assert.equal(
 	legalNotice
-		.replace(/<[^>]+>/g, " ")
+		.replace(/<(?:br|\/?(?:p|h1|div|section))\b[^>]*>/g, " ")
+		.replace(/<[^>]+>/g, "")
 		.replace(/\s+/g, " ")
 		.trim(),
 	"Impressum Silvo Dionisio c/o Strive for More Grolmanstraße 20 10623 Berlin E-Mail: silvo@diomotion.com Kontaktformular USt-IdNr.: DE341845176",
