@@ -4,11 +4,8 @@
 	import { onMount, tick } from "svelte";
 	import {
 		type ContactInput,
-		clearContactDraft,
 		contactSchema,
 		formCodeSchema,
-		loadContactDraft,
-		saveContactDraft,
 		sendContact,
 	} from "../lib/contact";
 	import { copy, type Locale } from "../lib/i18n";
@@ -31,8 +28,12 @@
 	let errors = $state<Partial<Record<keyof ContactInput, boolean>>>({});
 
 	onMount(() => {
-		const draft = loadContactDraft();
-		if (draft) ({ name, email, message } = draft);
+		// Earlier versions kept unsent input here.
+		try {
+			localStorage.removeItem("dio-motion.contact-draft");
+		} catch {
+			// Storage can be blocked; there is nothing to remove then.
+		}
 		ready = true;
 		void tick().then(resizeMessage);
 	});
@@ -104,12 +105,6 @@
 	) {
 		validateField(field, event.currentTarget, true);
 		checkLimit(event);
-		saveContactDraft({
-			name,
-			email,
-			message,
-			[field]: event.currentTarget.value,
-		});
 		if (field === "message") resizeMessage();
 	}
 
@@ -151,7 +146,6 @@
 				type("string").assert(honeypot),
 			);
 			name = email = message = "";
-			clearContactDraft();
 			status = "success";
 			await tick();
 			resizeMessage();

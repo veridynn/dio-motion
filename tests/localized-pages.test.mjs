@@ -526,6 +526,12 @@ assert.ok(
 	),
 	"Emphasis overrides the browser's default slant",
 );
+for (const file of readdirSync("dist", { recursive: true }))
+	if (/\.(js|html)$/.test(file))
+		assert.ok(
+			!readFileSync(`dist/${file}`, "utf8").includes("localStorage.setItem"),
+			`${file}: nothing is written to browser storage`,
+		);
 console.log(
 	"Localized homepages, legal pages, contact forms, anchor links, metadata and redirects passed",
 );

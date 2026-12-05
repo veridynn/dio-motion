@@ -16,7 +16,7 @@ point to the intended live domain. Legal routes currently contain headings only.
 ## State across navigation
 
 The navigation and complete contact section are named `transition:persist` islands. Locale
-props change without remounting them. Preserve the form draft, translated anchor,
+props change without remounting them. Preserve the entered form text, translated anchor,
 query string, scroll position, and language-trigger focus when switching languages.
 
 [ContactSection.svelte](../src/components/ContactSection.svelte) owns the

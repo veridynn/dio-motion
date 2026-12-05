@@ -33,13 +33,12 @@ the browser using the schemas and delivery helpers in
 Keep native field limits aligned with schema limits. Validate before submission,
 then send `FormData` with `Accept: application/json`. Only HTTP 200 with the JSON
 boolean `success: true` confirms provider acceptance; it does not prove inbox
-delivery. Failed attempts retain the draft for retry. No provider or spam script
+delivery. Failed attempts keep the entered text for retry. No provider or spam script
 loads before submission. See [JavaScript submissions](https://docs.form.taxi/de/javascript)
 and [functional fields](https://docs.form.taxi/de/functional-fields).
 
-The form saves name, email and message locally in the browser under
-`dio-motion.contact-draft`, restores them after reload, and clears them only
-after confirmed success. The same draft survives a language change. Browser
-storage failures must not prevent using the form; denied storage access can also
-prevent deleting an older saved draft. Reflect this storage in the approved
-privacy text; local persistence requires JavaScript.
+The form keeps name, email and message in memory only: they survive a language
+change, are cleared after confirmed success, and are gone after a reload. Nothing
+is written to browser storage. On load the form removes the
+`dio-motion.contact-draft` entry that earlier versions wrote; blocked storage
+access must not prevent using the form.
