@@ -46,10 +46,14 @@ Verify that live `prod` protection enforces the payload's checks, review rules,
 administrator enforcement, and force-push/deletion restrictions before promotion.
 Committed configuration alone does not enforce them.
 
-[CODEOWNERS](../.github/CODEOWNERS) must exist on the PR's base branch, `prod`,
-without GitHub errors. Confirm `@diomotion` has accepted write, maintain, or admin
-access. If any gate is absent or cannot be verified, stop promotion
-and keep automatic production deployment disabled until it is established.
+`prod` requires one approval and no code-owner review. Authors cannot approve their
+own pull requests, and only `@veridynn` (admin) and `@diomotion` (write) have write
+access, so a release PR opened by `@veridynn` can only be approved by `@diomotion`.
+Keep it that way: open release PRs as `@veridynn`, add no other collaborator with
+write access, and keep "Allow GitHub Actions to create and approve pull requests"
+off. There is no CODEOWNERS file, so GitHub requests no reviews on `dev` pull
+requests. If any gate is absent or cannot be verified, stop promotion and keep
+automatic production deployment disabled until it is established.
 
 For an authorized protection repair, run from the root and verify the result:
 
@@ -57,15 +61,18 @@ For an authorized protection repair, run from the root and verify the result:
 gh api --method PUT repos/veridynn/dio-motion/branches/prod/protection \
   --input docs/prod-protection.json
 gh api repos/veridynn/dio-motion/branches/prod/protection
-gh api 'repos/veridynn/dio-motion/codeowners/errors?ref=prod'
+gh api repos/veridynn/dio-motion/collaborators --jq '.[].login'
+gh api repos/veridynn/dio-motion/actions/permissions/workflow
 ```
 
 ## Release: dev → prod
 
 1. Merge the prepared version/changelog PR into `dev` before promotion. Review its
    notes and wait for CI and a successful Pages preview of the latest `dev` head.
-2. Open a PR with base `prod`, head `dev`. Include the full head SHA and the matching
-   preview's immutable URL and deployment ID.
+2. As `@veridynn`, open a PR with base `prod`, head `dev`, and request
+   `@diomotion`'s review (`gh pr create --base prod --head dev --reviewer diomotion`).
+   Include the full head SHA and the matching preview's immutable URL and
+   deployment ID.
 3. Have `@diomotion` review that preview and approve the PR. New commits require
    green checks, a new preview, updated references, and renewed approval.
 4. Merge after the approval gate passes. Prefer a merge commit for repeated
@@ -139,4 +146,4 @@ live domain or bypassing production review.
 - [Preview URLs and aliases](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
 - [Build overrides](https://developers.cloudflare.com/pages/configuration/build-image/)
 - [Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+- [Approving a pull request with required reviews](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
