@@ -1,30 +1,67 @@
 ---
-import { copy, sectionIds, type Locale } from '../../lib/i18n';
-interface Props { locale: Locale; }
+import { copy, type Locale, sectionIds } from "../../lib/i18n";
+
+interface Props {
+	locale: Locale;
+}
 const { locale } = Astro.props;
 const t = copy[locale];
+const [first, second] = t.approachHeading;
 ---
-<section class="section section--light" id={sectionIds.approach[locale]}>
-  <div class="wrap">
-    <h2 class="h-section center reveal">{t.approachHeading[0]}<em>{t.approachHeading[1]}</em>{t.approachHeading[2]}<em>{t.approachHeading[3]}</em>{t.approachHeading[4]}</h2>
-    <div class="pillars">
-      {t.pillars.map(([title, body]) => (
-        <div class="pillar reveal"><h3>{title}</h3><p class="body">{body}</p></div>
-      ))}
-    </div>
-  </div>
+
+<section class="section" id={sectionIds.approach[locale]}>
+	<div class="wrap">
+		<h2 class="h-section center reveal">
+			{first[0]}<em>{first[1]}</em>{first[2]}<span
+				class="beat"
+				aria-hidden="true"
+			></span>{" "}
+			{second[0]}<em>{second[1]}</em>{second[2]}
+		</h2>
+		<div class="pillars">
+			{t.pillars.map(([title, body]) => (
+				<div class="pillar reveal">
+					<h3>{title}</h3>
+					<p class="body">{body}</p>
+				</div>
+			))}
+		</div>
+	</div>
 </section>
 <style>
-.pillars{
-  display:grid; grid-template-columns:minmax(0,1fr);
-  gap:var(--space-xl);
-  margin-top:var(--space-2xl);
-}
-.pillar h3{ font-weight:400; font-size:var(--fs-md); letter-spacing:-.005em; }
-.pillar p{ margin-top:var(--space-md); }
-@media (min-width: 861px) {
-  .pillars {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-}
+	/* A breath between the two sentences. The ordinary word space stays, so
+	   copied text remains clean. */
+	.beat {
+		display: inline-block;
+		width: 0.3em;
+	}
+	/* "Was" and "Wie" step out of the sentence: more room on the right. */
+	.h-section em {
+		margin-left: 0.1em;
+		margin-right: 0.18em;
+	}
+	.pillars {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 3rem;
+		margin-top: clamp(5.5rem, 12vh, 9rem);
+	}
+	/* Only the pillars move as they fade in: they come down from above. */
+	.pillar {
+		--reveal-from: calc(-1 * var(--motion-distance-reveal));
+	}
+	.pillar h3 {
+		font-weight: 400;
+		font-size: 1.25rem;
+		letter-spacing: -0.005em;
+	}
+	.pillar p {
+		margin-top: 1.125rem;
+	}
+	@media (min-width: 861px) {
+		.pillars {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: clamp(2rem, 5vw, 4.5rem);
+		}
+	}
 </style>

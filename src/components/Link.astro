@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props extends HTMLAttributes<"a"> {
+	href: string;
+}
+const { href, class: className, ...attributes } = Astro.props;
+const destination = new URL(href, Astro.url);
+const external =
+	destination.protocol.startsWith("http") &&
+	destination.origin !== Astro.url.origin;
+---
+
+<a href={href} {...attributes} class:list={["text-link", className]}>
+	<slot />
+	{external && <Icon name="external-link" inline />}
+</a>
+
+<style>
+	/* Used on the dark footer only. */
+	a {
+		color: inherit;
+		transition: color var(--motion-duration-normal) var(--motion-ease);
+	}
+	a:focus-visible {
+		color: var(--putz);
+	}
+	@media (hover: hover) {
+		a:hover {
+			color: var(--putz);
+		}
+	}
+</style>
