@@ -3,12 +3,14 @@
 	import { prefersReducedMotion } from "svelte/motion";
 	import type { Announce, Draft, Phase } from "./lab";
 	import ResultCurrent from "./ResultCurrent.svelte";
+	import ResultLine from "./ResultLine.svelte";
 
 	// Throwaway prototypes for #69: three ways to show what happens after
 	// "Anfrage senden", switchable with ?variant=. Nothing is sent or stored:
 	// the provider's answer is a timer.
 	const variants = {
 		current: ["Heute", ResultCurrent],
+		line: ["Zeile", ResultLine],
 	} as const;
 	type Variant = keyof typeof variants;
 	const phases: [Phase, string][] = [
