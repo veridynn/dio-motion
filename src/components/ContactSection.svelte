@@ -21,11 +21,8 @@
 	let stage: HTMLElement | undefined;
 	let message = $state<HTMLElement>();
 	let form: ContactForm | undefined;
-	// The pause between the heading arriving and the entry starting.
-	const entryDelay = 1100;
 	let ready = $state(false);
 	let entered = $state(false);
-	let direct = $state(false);
 	let layout: HTMLElement | undefined;
 	let intro: HTMLElement | undefined;
 
@@ -51,9 +48,7 @@
 		);
 	}
 
-	function enterDirectly() {
-		if (entered) return;
-		direct = true;
+	function enter() {
 		entered = true;
 	}
 
@@ -95,12 +90,6 @@
 		void document.fonts.ready.then(centreIntro);
 		const resize = new ResizeObserver(centreIntro);
 		resize.observe(layout);
-		let timer = 0;
-		const start = () => {
-			timer = window.setTimeout(() => {
-				entered = true;
-			}, entryDelay);
-		};
 		// The top margin reaches far up: the heading counts once its top edge is
 		// in the upper 60 % of the window, also after it has left at the top.
 		const arrival = new IntersectionObserver(
@@ -108,9 +97,9 @@
 				if (!entries.some((entry) => entry.isIntersecting)) return;
 				arrival.disconnect();
 				if (document.documentElement.classList.contains("is-riding")) {
-					document.addEventListener("ride-end", start, { once: true });
+					document.addEventListener("ride-end", enter, { once: true });
 				} else {
-					start();
+					enter();
 				}
 			},
 			{ rootMargin: "100000px 0px -40% 0px" },
@@ -120,17 +109,13 @@
 		return () => {
 			resize.disconnect();
 			arrival.disconnect();
-			window.clearTimeout(timer);
-			document.removeEventListener("ride-end", start);
+			document.removeEventListener("ride-end", enter);
 		};
 	});
 </script>
 
 <section
-	class={[
-		"section contact",
-		{ "is-ready": ready, "is-entered": entered, "is-direct": direct },
-	]}
+	class={["section contact", { "is-ready": ready, "is-entered": entered }]}
 	id={sectionIds.contact[locale]}
 	aria-labelledby="contact-heading"
 	tabindex="-1"
@@ -145,7 +130,7 @@
 				<h2 class="h-section" id="contact-heading">{t.ready}</h2>
 				<p class="lead">{t.contactLead}</p>
 			</div>
-			<div class="contact__form" onfocusin={enterDirectly}>
+			<div class="contact__form" onfocusin={enter}>
 				<ContactForm
 					{formCode}
 					{locale}
@@ -220,6 +205,10 @@
 	.contact__message h2:focus {
 		outline: none;
 	}
+	/* Inside a sentence nothing else marks these as links. */
+	.contact__message .text-link {
+		text-decoration: underline;
+	}
 	.contact__retry {
 		padding: 0;
 		border: 0;
@@ -237,34 +226,23 @@
 	   only its opacity hides it, and focus brings it in at once. */
 	.is-ready:not(.is-entered) .contact__form {
 		opacity: 0;
-		transform: translateY(1rem);
 	}
+	/* The text makes room first and the form follows while it still moves:
+	   500 ms in all. The way is long, so it starts and ends softly. */
 	.is-ready.is-entered .contact__intro {
-		transition: transform 1.6s ease-in-out;
+		transition: transform 0.4s ease-in-out;
 	}
 	.is-ready.is-entered .contact__form {
-		transition:
-			opacity 1.4s ease-in-out 0.5s,
-			transform 1.4s ease-in-out 0.5s;
+		transition: opacity 0.4s ease-in-out 0.1s;
 	}
-	.is-ready.is-entered.is-direct .contact__form {
+	/* A focused field must not wait. */
+	.is-ready.is-entered .contact__form:focus-within {
 		transition-delay: 0s;
 	}
 	@media (min-width: 861px) {
 		.contact__layout {
 			grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
-			align-items: first baseline;
-		}
-		/* Both columns share their first baseline. From there the form moves up
-		   until the capitals of its first label touch the heading's x-height. */
-		.contact__form {
-			position: relative;
-			top: calc(
-				var(--fs-label) *
-				var(--cap-height) -
-				var(--fs-section) *
-				var(--x-height)
-			);
+			align-items: start;
 		}
 		.is-ready:not(.is-entered) .contact__intro {
 			transform: translateX(var(--intro-offset, 0px));

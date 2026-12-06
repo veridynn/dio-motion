@@ -38,18 +38,11 @@
 				const siblings = Array.from(
 					element.parentElement?.children ?? [],
 				).filter((sibling) => sibling.classList.contains("reveal"));
-				element.style.transitionDelay = `${siblings.indexOf(element) * 120}ms`;
+				element.style.transitionDelay = `${siblings.indexOf(element) * 60}ms`;
 				element.classList.add("is-in");
 				element.addEventListener("transitionend", settle);
 			}
 			element.classList.remove("is-pending");
-		}
-
-		function hide(element: HTMLElement) {
-			element.removeEventListener("transitionend", settle);
-			element.classList.remove("is-in");
-			element.style.transitionDelay = "";
-			element.classList.add("is-pending");
 		}
 
 		const riding = () => root.classList.contains("is-riding");
@@ -62,19 +55,20 @@
 			},
 			{ rootMargin: "0px 0px -100px 0px" },
 		);
-		// Arms whatever lies below the window, on load and again once it has
-		// left downwards. Content above the window stays as it is.
-		const leaving = new IntersectionObserver((entries) => {
-			if (riding()) return;
+		// Each reveal plays once: only what lies below the window on load is
+		// armed. The observer reports after the browser has restored the scroll
+		// position.
+		const arming = new IntersectionObserver((entries) => {
 			for (const entry of entries) {
 				if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
-					hide(entry.target as HTMLElement);
+					entry.target.classList.add("is-pending");
 				}
 			}
+			arming.disconnect();
 		});
 		if (!reducedMotion.matches) {
 			for (const element of reveals) {
-				leaving.observe(element);
+				arming.observe(element);
 				entering.observe(element);
 			}
 		}
@@ -88,8 +82,6 @@
 			for (const element of reveals) {
 				if (element.getBoundingClientRect().top < window.innerHeight) {
 					show(element, false);
-				} else {
-					hide(element);
 				}
 			}
 			document.dispatchEvent(new Event("ride-end"));
@@ -193,7 +185,7 @@
 		return () => {
 			endRide();
 			entering.disconnect();
-			leaving.disconnect();
+			arming.disconnect();
 			document.removeEventListener("click", takeLink, true);
 			for (const type of cancelEvents) {
 				window.removeEventListener(type, cancelRide);

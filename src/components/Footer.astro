@@ -1,5 +1,4 @@
 ---
-import { emailAddress, emailHref } from "../lib/contact";
 import { copy, type Locale, routes, sectionIds } from "../lib/i18n";
 import { commit, preview, version } from "../lib/version";
 import Icon from "./Icon.astro";
@@ -18,9 +17,14 @@ const t = copy[locale];
 			<a class="wordmark" href={routes.home[locale]}>dio motion.</a>
 			<p class="footer__tagline">{t.footerTagline}</p>
 		</div>
-		<nav aria-labelledby="footer-navigation-label">
+		<nav class="footer__navigation" aria-labelledby="footer-navigation-label">
 			<p class="footer__label" id="footer-navigation-label">Navigation</p>
 			<ul class="footer__list">
+				<li>
+					<Link href={`${routes.home[locale]}#${sectionIds.potential[locale]}`}
+						>{t.potential}</Link
+					>
+				</li>
 				<li>
 					<Link href={`${routes.home[locale]}#${sectionIds.approach[locale]}`}
 						>{t.approach}</Link
@@ -41,22 +45,15 @@ const t = copy[locale];
 				</li>
 			</ul>
 		</nav>
-		<div>
-			<p class="footer__label">{t.contact}</p>
-			<ul class="footer__list">
-				<li>
-					<Link href={emailHref(t.emailSubject)}>{emailAddress}</Link>
-				</li>
-				<li><span>Berlin</span></li>
-			</ul>
-		</div>
 	</div>
 	<div class="footer__bottom">
-		<span>© {new Date().getFullYear()} dio motion.</span>
-		<span class="footer__legal">
-			<Link href={routes.legal[locale]}>{t.legal}</Link>
-			<Link href={routes.privacy[locale]}>{t.privacy}</Link>
-		</span>
+		<span class="footer__copyright"
+			>© {new Date().getFullYear()} dio motion.</span
+		>
+		<Link class="footer__legal" href={routes.legal[locale]}>{t.legal}</Link>
+		<Link class="footer__privacy" href={routes.privacy[locale]}
+			>{t.privacy}</Link
+		>
 		<Link
 			class="footer__credit"
 			href="https://github.com/veridynn"
@@ -67,7 +64,11 @@ const t = copy[locale];
 			{"Website by"}<Icon name="github" inline />{"veridynn"}
 		</Link>
 		{preview && (
-			<span data-site-version={version} title={t.preview}>
+			<span
+				class="footer__version"
+				data-site-version={version}
+				title={t.preview}
+			>
 				v{version}
 				{commit && `+${commit.slice(0, 7)}`}
 			</span>
@@ -77,15 +78,21 @@ const t = copy[locale];
 <style>
 	.footer {
 		--muted: rgba(var(--putz-rgb), 0.64);
-		padding: clamp(4rem, 9vh, 6.5rem) var(--gutter)
-			calc(2rem + env(safe-area-inset-bottom));
-		color: var(--putz);
+		padding: 5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom));
 	}
 	.footer__cols {
 		max-width: var(--measure);
 		margin: 0 auto;
-		display: grid;
-		gap: 2.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 2.5rem;
+	}
+	.footer__brand {
+		flex: 1 1 12rem;
+	}
+	.footer__navigation {
+		width: max-content;
 	}
 	.footer__brand .wordmark {
 		position: relative;
@@ -95,7 +102,6 @@ const t = copy[locale];
 		font-weight: 500;
 		letter-spacing: 0.01em;
 		text-decoration: none;
-		transition: transform var(--motion-duration-link) ease-out;
 	}
 	/* The tap area reaches 44px. */
 	.footer__brand .wordmark::after {
@@ -106,58 +112,79 @@ const t = copy[locale];
 	.footer__tagline {
 		margin-top: 0.875rem;
 		font-weight: 300;
-		font-size: 0.9375rem;
+		font-size: var(--fs-meta);
 		color: var(--muted);
 	}
 	.footer__label {
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.2em;
-		font-size: var(--fs-label);
+		font-size: var(--fs-meta);
 		color: var(--muted);
 	}
 	.footer__list {
-		--link-hover: var(--putz);
-		--link-origin: left center;
 		list-style: none;
-		margin: 1.5rem 0 0;
+		margin: 0.625rem 0 0;
 		padding: 0;
-		font-size: 0.9375rem;
+		font-size: var(--fs-meta);
 		color: rgba(var(--putz-rgb), 0.7);
 	}
-	.footer__list li + li {
-		margin-top: 0.75rem;
+	.footer__list :global(a) {
+		display: flex;
+		align-items: center;
+		min-height: 2rem;
+		line-height: 1.5;
 	}
 	.footer__bottom {
-		--link-hover: rgba(var(--putz-rgb), 0.8);
 		max-width: var(--measure);
-		margin: clamp(3rem, 6vh, 4.5rem) auto 0;
-		padding-top: 1.75rem;
+		margin: 3.5rem auto 0;
+		padding-top: var(--space-lg);
 		border-top: 1px solid var(--graphit);
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 1.5rem;
-		font-size: 0.8125rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"copyright legal privacy"
+			"credit version version";
+		align-items: baseline;
+		gap: 0.875rem var(--space-lg);
+		font-size: var(--fs-meta);
 		color: var(--muted);
 	}
-	.footer__legal {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 1.75rem;
+	.footer__bottom > :global(a) {
+		justify-self: start;
 	}
-	.footer__bottom :global(.footer__credit) {
+	.footer__copyright {
+		grid-area: copyright;
+	}
+	.footer__bottom > :global(.footer__legal) {
+		grid-area: legal;
+	}
+	.footer__bottom > :global(.footer__privacy) {
+		grid-area: privacy;
+	}
+	.footer__version {
+		grid-area: version;
+		justify-self: end;
+	}
+	.footer__bottom > :global(.footer__credit) {
+		grid-area: credit;
 		white-space: nowrap;
 	}
-	@media (min-width: 861px) {
-		.footer__cols {
-			grid-template-columns: 1.4fr 1fr 1fr;
-			gap: clamp(2rem, 5vw, 4rem);
+	@media (max-width: 860px) {
+		.footer {
+			padding-top: 2.5rem;
+		}
+		.footer__bottom {
+			margin-top: var(--space-lg);
 		}
 	}
-	@media (hover: hover) {
-		.footer__brand .wordmark:hover {
-			transform: scale(1.03);
+	@media (max-width: 540px) {
+		.footer__bottom {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: "copyright" "legal" "privacy" "credit" "version";
+		}
+		.footer__version {
+			justify-self: start;
 		}
 	}
 	@media (prefers-contrast: more) {

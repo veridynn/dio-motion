@@ -38,8 +38,6 @@
 		const settle = () => {
 			mark();
 			restoreScroll();
-			// A language change is not an arrival: the hero stays where it lies.
-			document.querySelector(".hero-wrap")?.classList.add("is-settled");
 		};
 		mark();
 		document.addEventListener("astro:before-swap", follow, { once: true });
@@ -84,15 +82,13 @@
 		gap: 0.5em;
 		min-block-size: var(--control-height-sm);
 		font-weight: 600;
-		font-size: var(--fs-label);
-		line-height: 1;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
+		font-size: var(--fs-meta);
+		line-height: 1.5;
+		letter-spacing: 0.02em;
 		text-decoration: none;
-		color: var(--graphit);
-		transition:
-			color var(--motion-duration-link) var(--motion-ease),
-			transform var(--motion-duration-link) ease-out;
+		text-underline-offset: 0.2em;
+		/* Light on the dark hero, dark on the scrolled navbar. */
+		color: inherit;
 	}
 	.language-toggle :global(svg) {
 		inline-size: 1.25rem;
@@ -102,8 +98,7 @@
 	}
 	@media (hover: hover) {
 		.language-toggle:hover {
-			color: var(--akzent);
-			transform: scale(1.03);
+			text-decoration: underline;
 		}
 	}
 </style>
