@@ -226,15 +226,13 @@
 	   only its opacity hides it, and focus brings it in at once. */
 	.is-ready:not(.is-entered) .contact__form {
 		opacity: 0;
-		transform: translateY(1rem);
 	}
+	/* The text slides aside while the form fades in where it stands. */
 	.is-ready.is-entered .contact__intro {
-		transition: transform var(--motion-duration-slow) var(--motion-ease-out);
+		transition: transform var(--motion-duration-reveal) var(--motion-ease-out);
 	}
 	.is-ready.is-entered .contact__form {
-		transition:
-			opacity var(--motion-duration-slow) var(--motion-ease-out),
-			transform var(--motion-duration-slow) var(--motion-ease-out);
+		transition: opacity var(--motion-duration-reveal) var(--motion-ease-out);
 	}
 	@media (min-width: 861px) {
 		.contact__layout {

@@ -38,7 +38,7 @@
 				const siblings = Array.from(
 					element.parentElement?.children ?? [],
 				).filter((sibling) => sibling.classList.contains("reveal"));
-				element.style.transitionDelay = `${siblings.indexOf(element) * 120}ms`;
+				element.style.transitionDelay = `${siblings.indexOf(element) * 60}ms`;
 				element.classList.add("is-in");
 				element.addEventListener("transitionend", settle);
 			}
