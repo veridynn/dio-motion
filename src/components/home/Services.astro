@@ -35,17 +35,10 @@ const t = copy[locale];
 	.assessment .lead {
 		margin-top: var(--stack);
 	}
-	/* The break between the assessment and the two models is a cut into the
-	   wall: 1px oxblood, 1px light beneath it. */
 	.cut {
 		border: 0;
-		height: 2px;
+		border-top: 1px solid var(--linie);
 		margin: clamp(4.5rem, 10vh, 8rem) 0;
-		background: linear-gradient(
-			to bottom,
-			var(--akzent) 0 1px,
-			rgba(255, 252, 247, 0.55) 1px 2px
-		);
 	}
 	.tiers {
 		display: grid;
@@ -67,10 +60,6 @@ const t = copy[locale];
 		.tiers {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: clamp(2rem, 6vw, 5.5rem);
-		}
-		/* Mirrors the first model. */
-		.tier:last-child {
-			text-align: right;
 		}
 	}
 </style>

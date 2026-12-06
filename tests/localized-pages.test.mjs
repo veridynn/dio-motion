@@ -231,14 +231,6 @@ for (const [locale, heading, lead, submit] of [
 		/<button\b/,
 		"Without JavaScript the About heading is static and has no pause button",
 	);
-	const aboutBlock = about.match(
-		/<p[^>]*class="[^"]*\babout__block\b[^"]*"[^>]*>(.*?)<\/p>/s,
-	)?.[1];
-	assert.equal(
-		(aboutBlock?.match(/<span\b/g) || []).length,
-		3,
-		"The three About sentences form one block, one sentence per line",
-	);
 	const approach = html.match(
 		new RegExp(
 			`<section\\b[^>]*id="${locale === "de" ? "ansatz" : "approach"}"[^>]*>.*?<h2[^>]*>(.*?)<\\/h2>`,

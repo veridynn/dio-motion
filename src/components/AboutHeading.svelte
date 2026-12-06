@@ -126,7 +126,6 @@
 		display: inline-flex;
 		flex-wrap: wrap;
 		column-gap: 0.3em;
-		color: var(--akzent);
 	}
 	/* Rolling: the field is as wide as the longest word, so nothing jumps. The
 	   word rolls up out of the line while the next rises from below; the mask
