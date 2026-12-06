@@ -4,7 +4,8 @@ Personal trainer website for [Dio Motion](https://diomotion.com), built with Ast
 and Svelte. German lives at `/`, English at `/en/`.
 
 See [Project rules](RULES.md) for tickets, branches, commits, pull requests,
-and documentation conventions.
+and documentation conventions. The [documentation index](docs/README.md) lists
+the guides and the business records.
 
 ## Development
 
