@@ -551,6 +551,7 @@ for (const [token, value] of [
 for (const gone of [
 	"scroll-snap",
 	"backdrop-filter",
+	"/textures/",
 	"--ivory",
 	"--asche",
 	"--leinen",

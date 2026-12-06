@@ -1,18 +1,16 @@
 # Design constraints
 
 The site follows the product owner's visual system: a light wall (`--putz`),
-dark stone slabs (`--smoke` with the stone texture) and one colour for action
-(`--akzent`). [tokens.css](../src/styles/tokens.css) owns the palette, type
+dark slabs (`--smoke`) and one colour for action (`--akzent`). [tokens.css](../src/styles/tokens.css) owns the palette, type
 scale, spacing and motion tokens. [global.css](../src/styles/global.css) imports
 them and owns base styles, shared controls, scroll reveals and view transitions.
 
 ## Surfaces and type
 
-- The wall carries text in `--ink` and `--graphit`. Dark means stone: the hero
-  slab and the footer use `.stein`, which lays
-  [two texture layers](../public/textures/) over `--smoke`. On stone, text is
-  `--putz` or a shade of it written as `rgba(var(--putz-rgb), …)`; `opacity`
-  would multiply on nested elements.
+- The wall carries text in `--ink` and `--graphit`. The hero slab and the footer
+  use `.stein`: plain `--smoke`, without the visual system's stone texture (the
+  maintainer's decision). On the slab, text is `--putz` or a shade of it written
+  as `rgba(var(--putz-rgb), …)`; `opacity` would multiply on nested elements.
 - Manrope is the only typeface. It has no italic, so no style sets
   `font-style: italic`; the browser would fake the slant. `<em>` stays upright
   and takes `font-weight: bolder`.
@@ -101,7 +99,7 @@ something sit inside `@media (hover: hover)`.
   view transitions; every element is in its final state from the start. The
   global transition override must keep beating scoped component styles. View
   transition animations are opted into with `prefers-reduced-motion: no-preference`.
-- **More contrast:** `--linie` becomes `--stone`, the stone texture is dropped,
-  the scrolled navbar gets an `--ink` border and muted footer text becomes `--putz`.
+- **More contrast:** `--linie` becomes `--stone`, the scrolled navbar gets an
+  `--ink` border and muted footer text becomes `--putz`.
 - **No JavaScript:** the final layout, all three About words, a visible form and
   ordinary anchor jumps.

@@ -185,18 +185,10 @@ picture {
 .section {
 	padding: var(--section-y) var(--gutter);
 }
-/* Dark stone: light over shadow, so the surface varies around its base tone. */
+/* Dark slab: hero and footer. */
 .stein {
 	background-color: var(--smoke);
-	background-image:
-		url("/textures/stein-licht.webp"), url("/textures/stein-schatten.webp");
-	background-size: 720px 720px;
 	color: var(--putz);
-}
-@media (prefers-contrast: more) {
-	.stein {
-		background-image: none;
-	}
 }
 .wrap {
 	width: 100%;
@@ -257,7 +249,7 @@ main {
 	outline: 2px solid var(--akzent);
 	outline-offset: 4px;
 }
-/* Oxblood would be invisible on dark stone. */
+/* Oxblood would be invisible on the dark slab. */
 .stein :focus-visible {
 	outline-color: var(--putz);
 }
