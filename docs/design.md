@@ -71,9 +71,10 @@ something sit inside `@media (hover: hover)`.
   roll; so do a resting pointer and a tap. Keep the word field as wide as the
   longest word.
 - **Contact entry.** From 861px the introduction first stands centred, measured
-  on its set text, then moves left while the form fades in. The waiting form is
-  only transparent: never `inert`, hidden from assistive technology or blocked.
-  Focus inside it starts the entry at once. Nothing moves focus.
+  on its set text, then moves left while the form fades in: both at once,
+  without a wait (`--motion-duration-slow`). The waiting form is only
+  transparent: never `inert`, hidden from assistive technology or blocked. Focus
+  inside it starts the entry at once. Nothing moves focus.
 - **Contact result.** After sending, the section's content fades out and the
   message stands alone at the height of the window's middle, inside the section
   ([`messageOffset`](../src/lib/motion.ts)). The section keeps its height and
