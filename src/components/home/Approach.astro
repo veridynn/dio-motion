@@ -46,6 +46,10 @@ const [first, second] = t.approachHeading;
 		gap: 3rem;
 		margin-top: clamp(5.5rem, 12vh, 9rem);
 	}
+	/* The pillars come down from above; every other reveal rises. */
+	.pillar {
+		--reveal-from: calc(-1 * var(--motion-distance-reveal));
+	}
 	.pillar h3 {
 		font-weight: 400;
 		font-size: 1.25rem;

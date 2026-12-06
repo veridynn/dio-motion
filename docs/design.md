@@ -60,7 +60,8 @@ something sit inside `@media (hover: hover)`.
   focuses the target. Wheel, touch and scroll keys cancel it. During a ride
   `<html>` carries `is-riding` and reveals rest; `ride-end`
   fires on `document` afterwards. The skip link is left to the browser.
-- **Reveals.** `.reveal` elements fade up at every width. An element that leaves
+- **Reveals.** `.reveal` elements fade up at every width; the three pillars in
+  03 come down from above instead (`--reveal-from`). An element that leaves
   below the window is armed again; one that leaves above stays. Content already
   in view after a ride or a language switch stands at once.
 - **About heading.** [AboutHeading.svelte](../src/components/AboutHeading.svelte)

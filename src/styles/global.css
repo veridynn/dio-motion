@@ -260,7 +260,7 @@ section[tabindex="-1"]:focus {
 }
 .reveal.is-pending {
 	opacity: 0;
-	transform: translateY(var(--motion-distance-reveal));
+	transform: translateY(var(--reveal-from, var(--motion-distance-reveal)));
 }
 .reveal.is-in {
 	transition:
