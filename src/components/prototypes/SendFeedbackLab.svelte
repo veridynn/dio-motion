@@ -3,16 +3,21 @@
 	import { prefersReducedMotion } from "svelte/motion";
 	import type { Announce, Draft, Phase } from "./lab";
 	import ResultCurrent from "./ResultCurrent.svelte";
-	import ResultLine from "./ResultLine.svelte";
+	import ResultLetter from "./ResultLetter.svelte";
 	import ResultPlane from "./ResultPlane.svelte";
+	import ResultSlab from "./ResultSlab.svelte";
+	import ResultThread from "./ResultThread.svelte";
 
-	// Throwaway prototypes for #69: three ways to show what happens after
-	// "Anfrage senden", switchable with ?variant=. Nothing is sent or stored:
-	// the provider's answer is a timer.
+	// Throwaway prototypes for #69: ways to show what happens after "Anfrage
+	// senden", switchable with ?variant=. "Heute" is the live behaviour; the
+	// others show success at the press. Nothing is sent or stored: the
+	// provider's answer is a timer.
 	const variants = {
 		current: ["Heute", ResultCurrent],
-		line: ["Zeile", ResultLine],
-		plane: ["Papierflieger", ResultPlane],
+		thread: ["Verlauf", ResultThread],
+		plane: ["Flieger", ResultPlane],
+		slab: ["Platte", ResultSlab],
+		letter: ["Brief", ResultLetter],
 	} as const;
 	type Variant = keyof typeof variants;
 	const phases: [Phase, string][] = [
@@ -29,6 +34,11 @@
 	];
 	// The live form gives up after 15 s.
 	const timeout = 15000;
+	const clock = new Intl.DateTimeFormat("de-DE", {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+	const empty: Draft = { name: "", email: "", message: "" };
 	const example: Draft = {
 		name: "Test Person",
 		email: "test@example.com",
@@ -38,10 +48,10 @@
 	let variant = $state<Variant>("current");
 	let phase = $state<Phase>("idle");
 	let announce = $state<Announce>("none");
-	let draft = $state<Draft>({ name: "", email: "", message: "" });
+	let draft = $state<Draft>({ ...empty });
+	let sentAt = $state("");
 	let outcome = $state<"success" | "error">("success");
 	let delay = $state(300);
-	let optimistic = $state(false);
 	let forcedStill = $state(false);
 	let provider = $state("wartet auf eine Anfrage");
 	let barHeight = $state(0);
@@ -69,14 +79,20 @@
 		clearTimeout(timer);
 		provider = "wartet auf eine Anfrage";
 		announce = "none";
-		if (next !== "idle" && !draft.message) draft = { ...example };
+		// A delivered message is done: the form comes back empty.
+		if (next === "idle" && phase === "success") draft = { ...empty };
+		if (next !== "idle") {
+			if (!draft.message) draft = { ...example };
+			sentAt = clock.format(new Date());
+		}
 		phase = next;
 	}
 
 	function send() {
 		clearTimeout(timer);
 		announce = "focus";
-		phase = optimistic ? "success" : "sending";
+		sentAt = clock.format(new Date());
+		phase = "sending";
 		const answers = Number.isFinite(delay);
 		provider = answers
 			? `antwortet in ${delay / 1000} s`.replace(".", ",")
@@ -89,10 +105,9 @@
 
 	function answer(result: "success" | "error") {
 		const active = document.activeElement;
-		// After a success that was shown too early the visitor may be elsewhere:
+		// Success was shown at the press, so the visitor may be elsewhere by now:
 		// then the failure must not pull focus away.
 		const movedOn =
-			phase === "success" &&
 			result === "error" &&
 			active !== null &&
 			active !== document.body &&
@@ -100,7 +115,6 @@
 		announce = movedOn ? "alert" : "focus";
 		provider = result === "success" ? "hat angenommen" : "hat abgelehnt";
 		phase = result;
-		if (result === "success") draft = { name: "", email: "", message: "" };
 	}
 
 	function retry() {
@@ -173,23 +187,6 @@
 						</label>
 					{/each}
 				</fieldset>
-				<fieldset class="lab__group">
-					<legend>Erfolg zeigen</legend>
-					{#each [
-						[false, "nach der Antwort"],
-						[true, "sofort"],
-					] as [key, label]}
-						<label class="chip">
-							<input
-								type="radio"
-								name="optimistic"
-								value={key}
-								bind:group={optimistic}
-							>
-							{label}
-						</label>
-					{/each}
-				</fieldset>
 				<div class="lab__group">
 					<label class="chip">
 						<input type="checkbox" bind:checked={forcedStill}>
@@ -207,7 +204,8 @@
 				</div>
 				<p class="lab__note">
 					Anbieter (simuliert): {provider}. Es wird nichts gesendet und nichts
-					gespeichert.
+					gespeichert. Außer „Heute“ zeigen alle Varianten den Erfolg sofort:
+					„Senden“ und „Erfolg“ sehen dort fast gleich aus.
 				</p>
 			</div>
 		</details>
@@ -218,10 +216,11 @@
 			<p class="meta">Prototyp zu Ticket #69, nicht Teil der Website</p>
 			<h1 class="h-display">Rückmeldung nach dem Senden</h1>
 			<p class="lead">
-				Drei Varianten für das, was nach „Anfrage senden“ passiert. Oben wählst
-				du die Variante und springst in jeden Zustand. Wer das Formular ausfüllt
-				und sendet, sieht den ganzen Ablauf; die Antwort des Anbieters stellst
-				du unter „Mehr“ ein.
+				Was nach „Anfrage senden“ passiert: „Heute“ ist der Stand der Website,
+				die anderen Varianten zeigen den Erfolg sofort mit dem Klick. Oben
+				wählst du die Variante und springst in jeden Zustand. Wer das Formular
+				ausfüllt und sendet, sieht den ganzen Ablauf; die Antwort des Anbieters
+				stellst du unter „Mehr“ ein.
 			</p>
 			<a class="btn" href="#kontakt">Zum Formular</a>
 		</div>
@@ -236,6 +235,7 @@
 			{#key variant}
 				<Result
 					{phase}
+					{sentAt}
 					bind:draft
 					{still}
 					{announce}
@@ -327,6 +327,11 @@
 		}
 		.chip {
 			padding-inline: 0.5rem;
+		}
+	}
+	@media (max-width: 360px) {
+		.chip {
+			padding-inline: 0.375rem;
 		}
 	}
 	.lab__panel {

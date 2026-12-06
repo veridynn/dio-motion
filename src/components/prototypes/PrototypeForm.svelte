@@ -29,6 +29,10 @@
 		return submitButton?.getBoundingClientRect();
 	}
 
+	export function messageRect() {
+		return messageInput?.getBoundingClientRect();
+	}
+
 	function resizeMessage() {
 		if (!messageInput || CSS.supports("field-sizing", "content")) return;
 		messageInput.style.height = "auto";

@@ -1,68 +1,38 @@
 <script lang="ts">
-	import { onDestroy, tick, untrack } from "svelte";
+	import { tick, untrack } from "svelte";
 	import { fade } from "svelte/transition";
 	import { copy } from "../../lib/i18n";
 	import FailureNotice from "./FailureNotice.svelte";
 	import type { ResultProps } from "./lab";
 	import PrototypeForm from "./PrototypeForm.svelte";
 
-	// Prototype 3: a paper plane leaves the send button and flies a dashed line
-	// with a loop. The loop carries the wait: the plane circles until the
-	// provider answers. A failure rewinds the flight and the form returns.
+	// Prototype "Flieger": the press throws a paper plane out of the send
+	// button. It flies one loop on a dashed line and stays at the end of it as
+	// a drawing; "Gesendet." is there from the first frame. A late failure
+	// brings the plane back the way it came, and the form returns.
 	let {
 		phase,
+		sentAt,
 		draft = $bindable(),
 		still,
 		announce,
 		onsend,
 	}: ResultProps = $props();
 	const t = copy.de;
-	// The shortest flight, start to landing, in milliseconds.
-	const flight = 1100;
-	const rewind = 1.6;
-	const circling = 0.6;
+	const flight = 900;
+	// The line ends this far behind the plane.
+	const gap = 20;
 
 	let column: HTMLElement | undefined;
 	let form: PrototypeForm | undefined;
 	let notice = $state<FailureNotice>();
-	const measure = document.createElementNS(
-		"http://www.w3.org/2000/svg",
-		"path",
-	);
-	let size = $state({ w: 0, h: 0 });
-	let path = $state("");
-	let marks = $state.raw({ loopStart: 0, loopEnd: 0, total: 0 });
-	// Distance flown along the path, and how much of the line is drawn.
-	let flown = $state(0);
-	let drawn = $state(0);
-	let away = $state(false);
-	let landed = $state(false);
+	let sent = $state(false);
 	let failed = $state(false);
-	let circuits = 0;
-	let launched = 0;
-	let last = 0;
-	let frame = 0;
+	let route = $state.raw({ w: 0, h: 0, d: "", length: 0 });
+	let motions: Animation[] = [];
+	let run = 0;
 
-	const plane = $derived.by(() => {
-		if (!path) return { x: 0, y: 0, angle: 0 };
-		const at = measure.getPointAtLength(flown);
-		const before = measure.getPointAtLength(Math.max(0, flown - 1));
-		const after = measure.getPointAtLength(Math.min(marks.total, flown + 1));
-		return {
-			x: at.x,
-			y: at.y,
-			angle:
-				(Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI,
-		};
-	});
-
-	function length(d: string) {
-		measure.setAttribute("d", d);
-		return measure.getTotalLength();
-	}
-
-	// From the send button to the left, back into a loop, then up and out to
-	// the right: all inside the form's column.
+	// Out of the button to the left, up through one loop, on to the top right.
 	function plot() {
 		if (!column) return;
 		const box = column.getBoundingClientRect();
@@ -71,117 +41,87 @@
 		const h = box.height;
 		const bx = button ? button.left + button.width / 2 - box.left : w * 0.8;
 		const by = button ? button.top + button.height / 2 - box.top : h * 0.9;
-		const r = Math.min(w, h) * 0.13;
-		const k = r * 0.5523;
-		const cx = w * 0.48;
-		const cy = h * 0.42;
-		const ay = cy + r;
-		const qx = w * 0.12;
-		const qy = Math.min(by - h * 0.1, h * 0.7);
-		const ex = w - 28;
-		const ey = 26;
-		const out = `M${bx} ${by}C${bx - w * 0.3} ${by} ${qx} ${Math.min(qy + h * 0.2, by)} ${qx} ${qy}C${qx} ${qy - h * 0.1} ${cx - w * 0.16} ${ay} ${cx} ${ay}`;
-		const loop = `C${cx + k} ${ay} ${cx + r} ${cy + k} ${cx + r} ${cy}C${cx + r} ${cy - k} ${cx + k} ${cy - r} ${cx} ${cy - r}C${cx - k} ${cy - r} ${cx - r} ${cy - k} ${cx - r} ${cy}C${cx - r} ${cy + k} ${cx - k} ${ay} ${cx} ${ay}`;
-		const home = `C${cx + w * 0.2} ${ay} ${ex - w * 0.1} ${ey + h * 0.25} ${ex} ${ey}`;
-		marks = {
-			loopStart: length(out),
-			loopEnd: length(out + loop),
-			total: length(out + loop + home),
+		// The line crosses itself here; the loop stands above this point.
+		const x = w * 0.4;
+		const y = Math.min(h * 0.7, by - h * 0.14);
+		const tall = Math.min(h * 0.32, y - h * 0.34);
+		const wide = tall * 0.44;
+		// The way out swings clear of the loop before it climbs.
+		const away = Math.max(w * 0.3, wide * 3.2);
+		const ex = w - 18;
+		const ey = 22;
+		// The line enters and leaves the crossing 18 degrees off level.
+		const dx = 0.951;
+		const dy = 0.309;
+		const d = [
+			`M${bx} ${by}`,
+			`C${bx - w * 0.34} ${by + h * 0.02} ${x - w * 0.34 * dx} ${y + w * 0.34 * dy} ${x} ${y}`,
+			`C${x + wide * 1.7} ${y - wide * 0.55} ${x + wide * 1.15} ${y - tall} ${x} ${y - tall}`,
+			`C${x - wide * 1.15} ${y - tall} ${x - wide * 1.7} ${y - wide * 0.55} ${x} ${y}`,
+			`C${x + away * dx} ${y + away * dy} ${ex - h * 0.27} ${ey + h * 0.32} ${ex} ${ey}`,
+		].join("");
+		const measure = document.createElementNS(
+			"http://www.w3.org/2000/svg",
+			"path",
+		);
+		measure.setAttribute("d", d);
+		route = { w, h, d, length: measure.getTotalLength() };
+	}
+
+	function takeOff(sky: HTMLElement) {
+		if (still) return;
+		const timing: KeyframeAnimationOptions = {
+			duration: flight,
+			easing: "cubic-bezier(0.3, 0.45, 0.25, 1)",
+			fill: "backwards",
 		};
-		size = { w, h };
-		path = out + loop + home;
+		const plane = sky.querySelector(".plane");
+		const line = sky.querySelector(".reveal");
+		if (!plane || !line) return;
+		motions = [
+			plane.animate({ offsetDistance: ["0%", "100%"] }, timing),
+			line.animate({ strokeDashoffset: [route.length + gap, gap] }, timing),
+		];
 	}
 
-	function fly() {
-		cancelAnimationFrame(frame);
-		last = performance.now();
-		frame = requestAnimationFrame(step);
-	}
-
-	function step(now: number) {
-		// A tab that was in the background must not jump on its first frame back.
-		const dt = Math.min(now - last, 50);
-		last = now;
-		const speed = marks.total / flight;
-		if (phase === "error") {
-			flown = Math.max(0, flown - speed * rewind * dt);
-			drawn = flown;
-			if (flown === 0) return fail();
-		} else {
-			const start = Math.min(1, 0.35 + (now - launched) / 200);
-			const end =
-				phase === "success"
-					? Math.min(1, Math.max(0.3, (marks.total - flown) / 80))
-					: 1;
-			const hold = circuits > 0 ? circling : 1;
-			flown += speed * start * end * hold * dt;
-			if (phase === "sending" && flown >= marks.loopEnd) {
-				flown -= marks.loopEnd - marks.loopStart;
-				circuits += 1;
-			}
-			if (phase === "success" && flown >= marks.loopEnd) landed = true;
-			flown = Math.min(flown, marks.total);
-			drawn = Math.max(drawn, flown);
-			if (flown === marks.total) return;
+	async function comeBack() {
+		const mine = ++run;
+		for (const motion of motions) {
+			motion.updatePlaybackRate(-3);
+			motion.play();
 		}
-		frame = requestAnimationFrame(step);
-	}
-
-	function launch() {
-		plot();
-		flown = drawn = circuits = 0;
-		launched = performance.now();
-		away = true;
-		failed = landed = false;
-		fly();
+		await Promise.all(motions.map((motion) => motion.finished));
+		if (mine === run) fail();
 	}
 
 	function fail() {
-		cancelAnimationFrame(frame);
-		flown = drawn = 0;
-		away = landed = false;
+		sent = false;
 		failed = true;
 		if (announce === "focus") void tick().then(() => notice?.focus());
 	}
 
-	function rest() {
-		plot();
-		flown = drawn = marks.total;
-		away = landed = true;
-		failed = false;
-	}
-
 	function react(next: ResultProps["phase"]) {
+		run += 1;
+		if (still) for (const motion of motions) motion.finish();
 		if (next === "idle") {
-			cancelAnimationFrame(frame);
-			flown = drawn = 0;
-			away = landed = failed = false;
-		} else if (next === "sending") {
-			if (still) {
-				// Without motion the dimmed button carries the wait.
-				cancelAnimationFrame(frame);
-				flown = drawn = 0;
-				away = false;
-			} else if (!away) launch();
-		} else if (next === "success") {
-			if (still) rest();
-			else if (!away) launch();
-		} else if (still || !away) {
-			fail();
-		} else {
-			landed = false;
-			fly();
+			sent = failed = false;
+		} else if (next === "error") {
+			if (sent && !still && motions.length) void comeBack();
+			else fail();
+		} else if (!sent) {
+			plot();
+			motions = [];
+			failed = false;
+			sent = true;
 		}
 	}
 
-	// Only a new phase or the motion switch starts something; the flight's own
-	// state must not restart it.
+	// Only a new phase or the motion switch starts something.
 	$effect(() => {
 		const next = phase;
 		void still;
 		untrack(() => react(next));
 	});
-	onDestroy(() => cancelAnimationFrame(frame));
 
 	function present(heading: HTMLElement) {
 		if (announce === "focus") heading.focus({ preventScroll: true });
@@ -190,7 +130,7 @@
 
 <svelte:window
 	onresize={() => {
-		if (landed && flown === marks.total) rest();
+		if (sent) plot();
 	}}
 />
 
@@ -206,55 +146,50 @@
 		<p class="lead">{t.contactLead}</p>
 	</div>
 	<div class="proto-form stack" bind:this={column}>
-		<div class={["form", { "is-away": away, "is-still": still }]} inert={away}>
-			<PrototypeForm
-				bind:draft
-				sending={still && phase === "sending"}
-				{onsend}
-				notice={failure}
-				bind:this={form}
-			/>
+		<div class={["form", { "is-away": sent, "is-still": still }]} inert={sent}>
+			<PrototypeForm bind:draft {onsend} notice={failure} bind:this={form} />
 		</div>
-		{#if away}
-			<svg
-				class="sky"
-				viewBox="0 0 {size.w} {size.h}"
-				preserveAspectRatio="none"
-				aria-hidden="true"
-			>
-				<defs>
-					<mask id="flown" maskUnits="userSpaceOnUse">
-						<path
-							d={path}
-							fill="none"
-							stroke="white"
-							stroke-width="8"
-							stroke-dasharray={marks.total}
-							stroke-dashoffset={marks.total - drawn}
-						/>
-					</mask>
-				</defs>
-				<path class="trail" d={path} mask="url(#flown)" />
-				<g
+		{#if sent}
+			<div class="sky" use:takeOff>
+				<svg class="line" aria-hidden="true" viewBox="0 0 {route.w} {route.h}">
+					<defs>
+						<mask id="flown" maskUnits="userSpaceOnUse">
+							<path
+								class="reveal"
+								d={route.d}
+								stroke-dasharray="{route.length} {route.length + 2 * gap}"
+								stroke-dashoffset={gap}
+							/>
+						</mask>
+					</defs>
+					<path class="trail" d={route.d} mask="url(#flown)" />
+				</svg>
+				<svg
 					class="plane"
-					transform="translate({plane.x} {plane.y}) rotate({plane.angle})"
-					opacity={Math.min(1, flown / 24)}
+					aria-hidden="true"
+					viewBox="-17 -12 34 24"
+					style:offset-path="path('{route.d}')"
 				>
-					<path d="M13 0L-10 -8L-5 0L-10 8Z" />
-					<path d="M-5 0H13" />
-				</g>
-			</svg>
-		{/if}
-		{#if landed}
-			<h2
-				class="h-section arrived"
-				tabindex="-1"
-				use:present
-				in:fade={{ duration: still ? 0 : 300 }}
-				out:fade={{ duration: still ? 0 : 150 }}
-			>
-				{t.formSuccess}
-			</h2>
+					<path class="wing" d="M15 0L-13 -9L-7 0Z" />
+					<path class="wing is-under" d="M15 0L-7 0L-13 9Z" />
+				</svg>
+			</div>
+			{#if phase !== "error"}
+				<div class="sent" out:fade={{ duration: still ? 0 : 120 }}>
+					<h2
+						class="h-section"
+						tabindex="-1"
+						use:present
+						in:fade={{ duration: still ? 0 : 200 }}
+					>
+						Gesendet.
+					</h2>
+					<p class="time" in:fade={{ duration: still ? 0 : 200, delay: 60 }}>
+						{sentAt}
+						Uhr
+					</p>
+				</div>
+			{/if}
 		{/if}
 	</div>
 </div>
@@ -267,7 +202,7 @@
 		grid-area: 1 / 1;
 	}
 	.form {
-		transition: opacity 0.3s ease;
+		transition: opacity 0.18s ease;
 	}
 	.form.is-away {
 		opacity: 0;
@@ -276,30 +211,57 @@
 		transition: none;
 	}
 	.sky {
+		position: relative;
+		pointer-events: none;
+	}
+	.line {
+		position: absolute;
+		inset: 0;
 		width: 100%;
 		height: 100%;
 		overflow: visible;
-		pointer-events: none;
+	}
+	.reveal {
+		fill: none;
+		stroke: white;
+		stroke-width: 8;
 	}
 	.trail {
 		fill: none;
 		stroke: var(--graphit);
 		stroke-width: 1.5;
 		stroke-linecap: round;
-		stroke-dasharray: 4 7;
+		stroke-dasharray: 5 8;
 	}
-	.plane path {
+	.plane {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 34px;
+		height: 24px;
+		overflow: visible;
+		offset-rotate: auto;
+		offset-distance: 100%;
+	}
+	.wing {
 		fill: var(--putz);
 		stroke: var(--ink);
 		stroke-width: 1.5;
 		stroke-linejoin: round;
-		stroke-linecap: round;
 	}
-	.arrived {
+	.wing.is-under {
+		fill: color-mix(in srgb, var(--ink) 22%, var(--putz));
+	}
+	.sent {
 		align-self: start;
 		justify-self: start;
 	}
-	.arrived:focus {
+	.sent h2:focus {
 		outline: none;
+	}
+	.time {
+		margin-top: 0.5rem;
+		font-size: var(--fs-meta);
+		color: var(--graphit);
 	}
 </style>

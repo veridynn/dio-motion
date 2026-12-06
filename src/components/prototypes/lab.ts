@@ -12,6 +12,10 @@ export type Announce = "focus" | "alert" | "none";
 
 export interface ResultProps {
 	phase: Phase;
+	// The new prototypes show success at the press: they draw "sending" as sent
+	// and only learn from "success" that the provider has answered.
+	// Clock time of the press, as "21:40".
+	sentAt: string;
 	draft: Draft;
 	still: boolean;
 	announce: Announce;
