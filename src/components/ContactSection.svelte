@@ -227,13 +227,17 @@
 	.is-ready:not(.is-entered) .contact__form {
 		opacity: 0;
 	}
-	/* The text slides aside while the form fades in where it stands. The way
-	   is long, so it takes 400 ms and starts and ends softly. */
+	/* The text makes room first and the form follows while it still moves:
+	   500 ms in all. The way is long, so it starts and ends softly. */
 	.is-ready.is-entered .contact__intro {
 		transition: transform 0.4s ease-in-out;
 	}
 	.is-ready.is-entered .contact__form {
-		transition: opacity 0.4s ease-in-out;
+		transition: opacity 0.4s ease-in-out 0.1s;
+	}
+	/* A focused field must not wait. */
+	.is-ready.is-entered .contact__form:focus-within {
+		transition-delay: 0s;
 	}
 	@media (min-width: 861px) {
 		.contact__layout {

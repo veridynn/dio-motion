@@ -53,9 +53,13 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
 Motion uses `opacity` and `transform` only. Hover transitions that move
 something sit inside `@media (hover: hover)`.
 
-Content that enters takes 300 ms (`--motion-duration-reveal`), and siblings
-start 60 ms apart. Nielsen Norman Group puts appearing content at 200 to 300 ms
-and calls 500 ms a drag; Carbon keeps a staggered group within 500 ms in total.
+Motion stays quick: a visitor waits for every animation. Content that enters
+takes 300 ms (`--motion-duration-reveal`), and siblings start 60 ms apart. A
+long move may take 400 ms, and a sequence of several parts 500 ms in all.
+Nielsen Norman Group puts appearing content at 200 to 300 ms, keeps 400 ms for
+big movements and calls 500 ms a drag; Carbon keeps a staggered group within
+500 ms in total. Calm comes from soft starts and from little moving at once,
+not from long durations.
 
 - **Hero.** It stands at once: no arrival, no reveal.
 - **Anchors.** [PageMotion.svelte](../src/components/PageMotion.svelte) scrolls
@@ -75,10 +79,11 @@ and calls 500 ms a drag; Carbon keeps a staggered group within 500 ms in total.
   roll; so do a resting pointer and a tap. Keep the word field as wide as the
   longest word.
 - **Contact entry.** From 861px the introduction first stands centred, measured
-  on its set text, then moves left while the form fades in where it stands:
-  both at once, without a wait, in 400 ms with a soft start and end. The waiting
-  form is only transparent: never `inert`, hidden from assistive technology or
-  blocked. Focus inside it starts the entry at once. Nothing moves focus.
+  on its set text, then moves left in 400 ms with a soft start and end. The
+  form fades in where it stands, starting 100 ms later, so the entry takes
+  500 ms in all and has no wait before it. The waiting form is only transparent:
+  never `inert`, hidden from assistive technology or blocked. Focus inside it
+  starts the entry at once, without the 100 ms. Nothing moves focus.
 - **Contact result.** After sending, the section's content fades out and the
   message stands alone at the height of the window's middle, inside the section
   ([`messageOffset`](../src/lib/motion.ts)). The section keeps its height and
