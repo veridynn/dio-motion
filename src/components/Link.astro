@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props extends HTMLAttributes<"a"> {
+	href: string;
+}
+const { href, class: className, ...attributes } = Astro.props;
+const destination = new URL(href, Astro.url);
+const external =
+	destination.protocol.startsWith("http") &&
+	destination.origin !== Astro.url.origin;
+---
+
+<a href={href} {...attributes} class:list={["text-link", className]}>
+	<slot />
+	{external && <Icon name="external-link" inline />}
+</a>
+
+<style>
+	/* The footer sets the hover colour and the point a link grows from. */
+	a {
+		display: inline-block;
+		color: inherit;
+		text-decoration: none;
+		transform-origin: var(--link-origin, center);
+		transition:
+			color var(--motion-duration-link) var(--motion-ease),
+			transform var(--motion-duration-link) ease-out;
+	}
+	a:focus-visible {
+		color: var(--link-hover, var(--putz));
+	}
+	@media (hover: hover) {
+		a:hover {
+			color: var(--link-hover, var(--putz));
+			transform: scale(1.03);
+		}
+	}
+</style>

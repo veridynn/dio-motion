@@ -1,62 +1,577 @@
 // Run after pnpm build: node tests/localized-pages.test.mjs
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const commit = process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "";
+const preview = process.env.CF_PAGES_BRANCH !== "prod";
+
+function checkVersion(html, locale) {
+	assert.ok(
+		html.includes(`<meta name="dio-motion-version" content="${version}">`),
+	);
+	if (commit)
+		assert.ok(
+			html.includes(`<meta name="dio-motion-commit" content="${commit}">`),
+		);
+	else assert.ok(!html.includes('name="dio-motion-commit"'));
+	assert.ok(
+		html.includes(
+			`<meta name="dio-motion-environment" content="${preview ? "preview" : "production"}">`,
+		),
+	);
+	const label = `v${version}${commit ? `+${commit.slice(0, 7)}` : ""}`;
+	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
+	assert.equal(
+		footer?.includes(`data-site-version="${version}"`),
+		preview,
+		"Only preview builds show their version in the footer",
+	);
+	const links = [...footer.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].filter(
+		([, attributes]) => attributes.includes("text-link"),
+	);
+	assert.equal(links.length, 8, "All footer text links share link styling");
+	for (const [, attributes, content] of links) {
+		const href = attributes.match(/href="([^"]+)"/)[1];
+		assert.equal(
+			content.includes('data-icon="external-link"'),
+			href.startsWith("https://"),
+			`${href}: only external links have an inline icon`,
+		);
+		if (href.startsWith("https://"))
+			assert.match(
+				content,
+				/<svg[^>]*aria-hidden="true"[^>]*focusable="false"/,
+			);
+		assert.ok(!content.includes("lucide-arrow"));
+	}
+	const icons = [...footer.matchAll(/<svg\b[^>]*data-icon="[^"]+"[^>]*>/g)];
+	assert.equal(
+		icons.length,
+		2,
+		"Footer uses the shared component for both icons",
+	);
+	for (const [icon] of icons) {
+		assert.ok(icon.includes('class="icon icon--inline"'));
+		assert.ok(icon.includes('aria-hidden="true"'));
+		assert.ok(icon.includes('focusable="false"'));
+	}
+	assert.equal(
+		footer.includes(label),
+		preview,
+		"A preview footer identifies its build with a compact version and commit",
+	);
+	if (preview)
+		assert.ok(
+			footer.includes(`title="${locale === "de" ? "Vorschau" : "Preview"}"`),
+			"Preview status stays available in the localized tooltip",
+		);
+	else assert.ok(!footer.includes("Vorschau") && !footer.includes("Preview"));
+	assert.ok(
+		footer.includes(
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
+		),
+		"The footer offers the email address",
+	);
+	assert.match(footer, />Berlin</, "The footer names the city");
+}
+
+function checkLanguageToggle(html, locale, target) {
+	const other = locale === "de" ? "en" : "de";
+	const toggles = [
+		...html.matchAll(
+			/<a\b([^>]*class="language-toggle[^"]*"[^>]*)>(.*?)<\/a>/gs,
+		),
+	];
+	assert.equal(toggles.length, 1, "One language toggle per page");
+	const [, attributes, content] = toggles[0];
+	assert.ok(
+		attributes.includes(`href="${target}"`),
+		"The toggle is a plain link to the same page in the other language",
+	);
+	assert.ok(attributes.includes(`hreflang="${other}"`));
+	assert.ok(
+		attributes.includes(`lang="${other}"`),
+		"The other language's name is marked up in that language",
+	);
+	assert.equal(
+		content
+			.replace(/<svg\b.*?<\/svg>/s, "")
+			.replace(/<!--.*?-->/gs, "")
+			.trim(),
+		other === "en" ? "English" : "Deutsch",
+		"The toggle names the other language in its own words",
+	);
+	assert.match(
+		content,
+		/<svg[^>]*aria-hidden="true"/,
+		"The language icon is decorative",
+	);
+	assert.ok(
+		!/role="combobox"|<noscript/.test(html),
+		"No dropdown and no separate no-JavaScript fallback remain",
+	);
+}
 
 for (const [locale, heading, lead, submit] of [
-  ['de', 'Mittelmäßig war nie eine Option.', 'Schreib mir, worum es geht.', 'Anfrage senden'],
-  ['en', 'Mediocre was never an option.', 'Tell me what you have in mind.', 'Send enquiry'],
+	[
+		"de",
+		"Mittelmäßig war nie eine Option.",
+		"Schreib mir, worum es geht.",
+		"Anfrage senden",
+	],
+	[
+		"en",
+		"Mediocre was never an option.",
+		"Tell me about your goals.",
+		"Send enquiry",
+	],
 ]) {
-  const home = locale === 'de' ? '/' : '/en/';
-  const contactId = locale === 'de' ? 'kontakt' : 'contact';
-  const html = readFileSync(`dist${home}index.html`, 'utf8');
-  assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
-  assert.ok(html.includes(heading), `${locale} has a translated heading`);
-  assert.ok(html.includes(`rel="canonical" href="https://diomotion.com${home}"`));
-  for (const language of ['de', 'en']) {
-    const localizedHome = language === 'de' ? '/' : '/en/';
-    assert.ok(html.includes(`hreflang="${language}" href="https://diomotion.com${localizedHome}"`));
-  }
-  assert.ok(html.includes('hreflang="x-default" href="https://diomotion.com/"'));
-  const fallback = locale === 'de' ? '/en/' : '/';
-  assert.ok(html.match(/<noscript[^>]*>.*?<\/noscript>/s)?.[0].includes(`href="${fallback}"`), 'Language switching has a no-JS fallback');
-  assert.ok(/<astro-island[^>]*component-url="[^"]*ContactForm[^"]*"[^>]*client="load"/.test(html), 'Contact form is a hydrated Svelte island');
-  const contact = html.match(new RegExp(`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>\\s*<\\/main>`, 's'))?.[1];
-  assert.ok(contact, 'Contact is the last homepage section');
-  assert.ok(contact.includes(lead), 'Contact introduction is translated');
-  assert.ok(contact.includes(submit), 'Form button is translated');
-  if (contact.includes('data-captcha="true"')) {
-    assert.ok(contact.includes('data-size="invisible"'), 'Configured CAPTCHA has no checkbox');
-    assert.ok(contact.includes('href="https://www.hcaptcha.com/privacy"'));
-    assert.ok(contact.includes('href="https://www.hcaptcha.com/terms"'));
-  }
-  assert.ok(/<form[^>]*action="https:\/\/api\.web3forms\.com\/submit"[^>]*method="post"/.test(contact), 'Form posts to the email service without leaking fields into URL queries');
-  assert.ok(/<input[^>]*name="email"[^>]*required/.test(contact), 'Email is required');
-  assert.ok(/<textarea[^>]*name="message"[^>]*required/.test(contact), 'Message is required');
-  assert.ok(!html.includes('Prepare email') && !html.includes('E-Mail vorbereiten'), 'Email draft flow is removed');
-  assert.equal((html.match(/<form\b/g) || []).length, 1, 'One contact form per homepage');
-  for (const name of ['name', 'email', 'message']) {
-    assert.ok(contact.includes(`name="${name}"`), `Contact form includes ${name}`);
-  }
-  assert.equal((html.match(new RegExp(`href="${home}#${contactId}"`, 'g')) || []).length, 4, 'Header, mobile, hero and footer links target the form');
-  const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
-  for (const id of locale === 'de' ? ['potenzial', 'ansatz', 'leistungen', 'ueber-mich', 'kontakt'] : ['potential', 'approach', 'services', 'about', 'contact']) {
-    assert.ok(html.includes(`id="${id}"`), `${locale}: section ${id} exists`);
-    assert.ok(footer?.includes(`href="${home}#${id}"`), `${locale}: footer links to ${id}`);
-  }
-  for (const id of locale === 'de' ? ['ansatz', 'leistungen', 'ueber-mich'] : ['approach', 'services', 'about']) {
-    assert.ok(html.includes(`id="${id}"`), 'Section ID is localized');
-    assert.ok(html.includes(`href="${home}#${id}"`), 'Footer targets the localized section');
-  }
-  assert.ok(!/href="\/(?:kontakt\/?|de\/kontakt\/?|en\/contact\/?)"/.test(html), 'No old internal contact links');
-  for (const [, href] of html.replace(/<noscript[^>]*>.*?<\/noscript>/gs, '').matchAll(/href="(\/(?!\/)[^"#?]*)/g)) {
-    const target = href.replace(/\/$/, '');
-    if (/\.[a-z]+$/.test(target)) continue;
-    assert.ok(locale === 'en' ? target.startsWith('/en') : !target.startsWith('/en') && !target.startsWith('/de'), `${locale}: ${href} stays in the same language`);
-    assert.ok(readFileSync(`dist${target}/index.html`, 'utf8').length);
-  }
+	const home = locale === "de" ? "/" : "/en/";
+	const contactId = locale === "de" ? "kontakt" : "contact";
+	const html = readFileSync(`dist${home}index.html`, "utf8");
+	checkVersion(html, locale);
+	assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
+	checkLanguageToggle(html, locale, locale === "de" ? "/en/" : "/");
+	assert.ok(html.includes(heading), `${locale} has a translated heading`);
+	const cta = locale === "de" ? "Erstes Gespräch anfragen" : "Let’s talk";
+	const shortcut = html.match(
+		/<a\b[^>]*class="[^"]*\bcontact-shortcut\b[^"]*"[^>]*>(.*?)<\/a>/s,
+	)?.[1];
+	assert.equal(
+		shortcut?.replace(/<!--.*?-->/gs, "").trim(),
+		cta,
+		"The floating mobile button shows the navbar button's text, without an icon",
+	);
+	const approvedCopy =
+		locale === "de"
+			? [
+					"Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+					"Fortschritt, der anhält und belastbar macht.",
+					"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+					"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
+					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
+					"Training nach Bedarf, ohne feste Taktung.",
+					"Für einen definierten Zeitraum, mit klarem Rahmen.",
+					"Personal Training ist Maßarbeit.",
+					"Bereit, wenn du es bist.",
+					"Schreib mir, worum es geht. Ich melde mich.",
+					"Persönliches Training in Berlin-Charlottenburg",
+				]
+			: [
+					"For those who take training seriously – and expect progress.",
+					"Progress that lasts and builds resilience.",
+					"Initial assessment",
+					"Open block",
+					"Focused block",
+					"Personal training is tailored to you.",
+					"Ready when you are.",
+					"Tell me about your goals. I’ll get back to you.",
+					"Let’s talk",
+					"Personal training in Berlin-Charlottenburg",
+				];
+	for (const text of approvedCopy)
+		assert.ok(html.includes(text), `${locale}: approved copy: ${text}`);
+	const hero = html.match(
+		/<header\b[^>]*class="hero\b[^"]*"[^>]*>(.*?)<\/header>/s,
+	)?.[1];
+	assert.ok(
+		hero?.includes(
+			locale === "de"
+				? "Persönliches Training in Berlin."
+				: "Personal training in Berlin.",
+		),
+		"The hero keeps its own Berlin tagline and punctuation",
+	);
+	assert.ok(
+		!hero.includes("Charlottenburg"),
+		"The footer tagline does not replace the hero tagline",
+	);
+	assert.doesNotMatch(
+		hero,
+		/<a\b|<button\b/,
+		"The hero slab carries the sentence and subline, no button",
+	);
+	const aboutId = locale === "de" ? "ueber-mich" : "about";
+	const about = html.match(
+		new RegExp(`<section\\b[^>]*id="${aboutId}"[^>]*>(.*?)<\\/section>`, "s"),
+	)?.[1];
+	const prefix = locale === "de" ? "Bewegung als" : "Movement as";
+	const words =
+		locale === "de"
+			? ["Instinkt.", "Studium.", "Handwerk."]
+			: ["instinct.", "study.", "craft."];
+	assert.ok(
+		about?.includes(`aria-label="${prefix} ${words.join(" ")}"`),
+		"The complete About heading is available once to assistive technology",
+	);
+	assert.match(
+		about,
+		/<span[^>]*class="visual-heading[^"]*"[^>]*aria-hidden="true"/,
+		"Animated words do not generate repeated screen-reader announcements",
+	);
+	const visualHeading = about.match(
+		/<span[^>]*class="prefix[^"]*"[^>]*>(.*?)<\/span>/s,
+	)?.[1];
+	assert.equal(
+		visualHeading,
+		prefix,
+		"The visual prefix is fixed and singular",
+	);
+	const renderedWords = [
+		...about.matchAll(/<span[^>]*class="word\b[^"]*"[^>]*>(.*?)<\/span>/gs),
+	].map(([, word]) => word);
+	assert.deepEqual(
+		renderedWords,
+		words,
+		"The three suffixes retain their intended order",
+	);
+	assert.doesNotMatch(
+		about,
+		/<button\b/,
+		"Without JavaScript the About heading is static and has no pause button",
+	);
+	const aboutBlock = about.match(
+		/<p[^>]*class="[^"]*\babout__block\b[^"]*"[^>]*>(.*?)<\/p>/s,
+	)?.[1];
+	assert.equal(
+		(aboutBlock?.match(/<span\b/g) || []).length,
+		3,
+		"The three About sentences form one block, one sentence per line",
+	);
+	const approach = html.match(
+		new RegExp(
+			`<section\\b[^>]*id="${locale === "de" ? "ansatz" : "approach"}"[^>]*>.*?<h2[^>]*>(.*?)<\\/h2>`,
+			"s",
+		),
+	)?.[1];
+	assert.match(
+		approach,
+		/\.<span[^>]*class="beat"[^>]*aria-hidden="true"[^>]*><\/span>\s+\S/,
+		"A hidden spacer and an ordinary space separate the two Approach sentences",
+	);
+	assert.ok(
+		html.includes(`rel="canonical" href="https://diomotion.com${home}"`),
+	);
+	for (const language of ["de", "en"]) {
+		const localizedHome = language === "de" ? "/" : "/en/";
+		assert.ok(
+			html.includes(
+				`hreflang="${language}" href="https://diomotion.com${localizedHome}"`,
+			),
+		);
+	}
+	assert.ok(
+		html.includes('hreflang="x-default" href="https://diomotion.com/"'),
+	);
+	assert.ok(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*client="load"/.test(
+			html,
+		),
+		"Contact entry and form share one hydrated Svelte island",
+	);
+	const contactIsland = html.match(
+		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*>/,
+	)?.[0];
+	assert.ok(
+		contactIsland?.includes('data-astro-transition-persist="contact-form"'),
+		"The complete contact section preserves its form state across navigation",
+	);
+	const contact = html.match(
+		new RegExp(
+			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>(?:\\s|<!--.*?-->)*<\\/astro-island>(?:\\s|<!--.*?-->)*<\\/main>`,
+			"s",
+		),
+	)?.[1];
+	assert.ok(contact, "Contact is the last homepage section");
+	assert.ok(
+		!/<div[^>]*class="contact__form[^"]*"[^>]*(?:\binert\b|aria-hidden="true")/.test(
+			contact,
+		),
+		"Without JavaScript the form is visible and operable",
+	);
+	assert.ok(contact.includes(lead), "Contact introduction is translated");
+	assert.equal(
+		contact
+			.match(/<p[^>]*class="lead[^"]*"[^>]*>(.*?)<\/p>/s)?.[1]
+			.replace(/<!--.*?-->/gs, "")
+			.trim(),
+		locale === "de"
+			? "Schreib mir, worum es geht. Ich melde mich."
+			: "Tell me about your goals. I’ll get back to you.",
+		"The contact introduction promises no response time",
+	);
+	assert.ok(
+		!contact.includes('role="status"') &&
+			!html.includes(locale === "de" ? "Angekommen." : "Received.") &&
+			!html.includes(
+				locale === "de" ? "Das hat nicht geklappt." : "Something went wrong.",
+			),
+		"No result message is rendered before the form was sent",
+	);
+	assert.ok(
+		contact.indexOf('type="submit"') < contact.indexOf('href="mailto:'),
+		"The direct email note follows the send button",
+	);
+	assert.ok(contact.includes(submit), "Form button is translated");
+	for (const [field, id, label] of [
+		["name", "name", "Name"],
+		["email", "email", locale === "de" ? "E-Mail" : "Email"],
+		["message", "nachricht", locale === "de" ? "Nachricht" : "Message"],
+	]) {
+		const input = contact.match(
+			new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`),
+		)?.[0];
+		assert.ok(input?.includes(`id="${id}"`));
+		assert.ok(
+			!input.includes("placeholder"),
+			"Fields carry no placeholder: the label stands above the field",
+		);
+		assert.ok(
+			contact.indexOf(`for="${id}"`) < contact.indexOf(input),
+			"Each label precedes its field",
+		);
+		const renderedLabel = contact.match(
+			new RegExp(`<label\\b[^>]*for="${id}"[^>]*>(.*?)<\\/label>`, "s"),
+		)?.[1];
+		assert.ok(
+			renderedLabel?.includes(label),
+			`${field} keeps a real localised label`,
+		);
+	}
+	assert.match(
+		contact,
+		/<textarea[^>]*name="message"[^>]*rows="1"/,
+		"The message starts at one line",
+	);
+	assert.ok(
+		contact.includes(
+			locale === "de" ? "Oder direkt per Mail." : "Or email me directly.",
+		),
+	);
+	assert.ok(
+		contact.includes(
+			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
+		),
+		"The direct email alternative retains the localised subject",
+	);
+	for (const field of ["name", "email", "message"]) {
+		assert.ok(
+			new RegExp(`<p[^>]*id="${field}-error"[^>]*aria-live="polite"`).test(
+				contact,
+			),
+			"Each field keeps a live error slot before validation",
+		);
+	}
+	const form = contact.match(/<form\b[^>]*>/)?.[0];
+	assert.ok(
+		form?.includes('method="post"'),
+		"Form submits without exposing fields in URL queries",
+	);
+	const action = form.match(/action="([^"]*)"/)?.[1];
+	if (action) {
+		assert.match(
+			action,
+			/^https:\/\/form\.taxi\/s\/[A-Za-z0-9_-]+$/,
+			"Configured form posts only to its Form.taxi endpoint",
+		);
+	} else {
+		assert.match(
+			contact,
+			/<fieldset[^>]*disabled/,
+			"Unconfigured no-JavaScript form cannot submit to the site",
+		);
+	}
+	assert.match(contact, /<input[^>]*type="hidden"[^>]*name="_subject"/);
+	assert.match(
+		contact,
+		new RegExp(`<input[^>]*name="_lang"[^>]*value="${locale}"`),
+		"Provider fallback language follows the page",
+	);
+	assert.match(
+		contact,
+		/<div[^>]*hidden[^>]*aria-hidden="true"[^>]*>\s*<input[^>]*name="_gotcha"[^>]*tabindex="-1"[^>]*autocomplete="off"/,
+		"Honeypot is hidden from users and excluded from keyboard navigation",
+	);
+	assert.ok(
+		!/web3forms|hcaptcha|h-captcha|name="access_key"|name="from_name"/i.test(
+			contact,
+		),
+		"Old provider fields, CAPTCHA and notices are removed",
+	);
+	assert.ok(
+		/<input[^>]*name="email"[^>]*required/.test(contact),
+		"Email is required",
+	);
+	assert.ok(
+		/<textarea[^>]*name="message"[^>]*required/.test(contact),
+		"Message is required",
+	);
+	assert.ok(
+		!html.includes("Prepare email") && !html.includes("E-Mail vorbereiten"),
+		"Email draft flow is removed",
+	);
+	assert.equal(
+		(html.match(/<form\b/g) || []).length,
+		1,
+		"One contact form per homepage",
+	);
+	for (const name of ["name", "email", "message"]) {
+		assert.ok(
+			contact.includes(`name="${name}"`),
+			`Contact form includes ${name}`,
+		);
+	}
+	assert.equal(
+		(html.match(new RegExp(`href="${home}#${contactId}"`, "g")) || []).length,
+		3,
+		"Header, mobile and footer links target the form",
+	);
+	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
+	for (const id of locale === "de"
+		? ["potenzial", "ansatz", "leistungen", "ueber-mich", "kontakt"]
+		: ["potential", "approach", "services", "about", "contact"]) {
+		assert.ok(html.includes(`id="${id}"`), `${locale}: section ${id} exists`);
+		assert.equal(
+			footer?.includes(`href="${home}#${id}"`),
+			id !== "potenzial" && id !== "potential",
+			`${locale}: the footer links to every section but the bridge (${id})`,
+		);
+	}
+	for (const id of locale === "de"
+		? ["ansatz", "leistungen", "ueber-mich"]
+		: ["approach", "services", "about"]) {
+		assert.ok(html.includes(`id="${id}"`), "Section ID is localized");
+		assert.ok(
+			html.includes(`href="${home}#${id}"`),
+			"Footer targets the localized section",
+		);
+	}
+	assert.ok(
+		!/href="\/(?:kontakt\/?|de\/kontakt\/?|en\/contact\/?)"/.test(html),
+		"No old internal contact links",
+	);
+	for (const [, href] of html
+		.replace(/<a\b[^>]*class="language-toggle[^"]*"[^>]*>/, "")
+		.matchAll(/href="(\/(?!\/)[^"#?]*)/g)) {
+		const target = href.replace(/\/$/, "");
+		if (/\.[a-z0-9]+$/.test(target)) continue;
+		assert.ok(
+			locale === "en"
+				? target.startsWith("/en")
+				: !target.startsWith("/en") && !target.startsWith("/de"),
+			`${locale}: ${href} stays in the same language`,
+		);
+		assert.ok(readFileSync(`dist${target}/index.html`, "utf8").length);
+	}
 }
-assert.match(readFileSync('dist/de/index.html', 'utf8'), /url=\//);
-for (const [path, target] of [['kontakt', '/#kontakt'], ['de/kontakt', '/#kontakt'], ['en/contact', '/en/#contact']]) {
-  assert.ok(readFileSync(`dist/${path}/index.html`, 'utf8').includes(`url=${target}`), `${path} redirects to the contact section`);
+for (const [de, en, deHeading, enHeading] of [
+	["/impressum/", "/en/legal-notice/", "Impressum", "Legal notice"],
+	[
+		"/datenschutz/",
+		"/en/privacy-policy/",
+		"Datenschutzerklärung",
+		"Privacy policy",
+	],
+]) {
+	for (const [locale, path, heading, alternate] of [
+		["de", de, deHeading, en],
+		["en", en, enHeading, de],
+	]) {
+		const html = readFileSync(`dist${path}index.html`, "utf8");
+		checkVersion(html, locale);
+		const home = readFileSync(
+			`dist${locale === "de" ? "/" : "/en/"}index.html`,
+			"utf8",
+		);
+		assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
+		assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`));
+		assert.ok(
+			html.includes(`rel="canonical" href="https://diomotion.com${path}"`),
+		);
+		assert.ok(html.includes(`hreflang="de" href="https://diomotion.com${de}"`));
+		assert.ok(html.includes(`hreflang="en" href="https://diomotion.com${en}"`));
+		checkLanguageToggle(html, locale, alternate);
+		for (const page of [html, home]) {
+			assert.ok(
+				page
+					.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1]
+					.includes(`href="${path}"`),
+				"Footer links to the localized legal page",
+			);
+		}
+		assert.doesNotMatch(
+			html,
+			/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
+			"Every page starts with a transparent navbar on the light wall",
+		);
+		assert.ok(
+			!html.includes("<form"),
+			"Empty legal pages contain no contact form",
+		);
+		assert.ok(
+			!html
+				.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1]
+				.includes(`#${locale === "de" ? "kontakt" : "contact"}`),
+			"Legal page headers omit the enquiry button",
+		);
+	}
 }
-console.log('Localized homepages, contact forms, anchor links, metadata and redirects passed');
+assert.match(readFileSync("dist/de/index.html", "utf8"), /url=\//);
+for (const [path, target] of [
+	["kontakt", "/#kontakt"],
+	["de/kontakt", "/#kontakt"],
+	["en/contact", "/en/#contact"],
+]) {
+	assert.ok(
+		readFileSync(`dist/${path}/index.html`, "utf8").includes(`url=${target}`),
+		`${path} redirects to the contact section`,
+	);
+}
+const builtStyles = readdirSync("dist", { recursive: true })
+	.filter((file) => /\.(css|html)$/.test(file))
+	.map((file) => [file, readFileSync(`dist/${file}`, "utf8")]);
+for (const [file, text] of builtStyles)
+	assert.ok(
+		!/font-style:\s*(italic|oblique)/.test(text),
+		`${file}: Manrope has no italic, so no style may request a slant`,
+	);
+const allStyles = builtStyles.map(([, text]) => text).join("\n");
+for (const [token, value] of [
+	["putz", "#e4dcd3"],
+	["smoke", "#3e322a"],
+	["akzent", "#723531"],
+	["platte-hell", "#ede7e0"],
+])
+	assert.match(
+		allStyles,
+		new RegExp(`--${token}:\\s*${value}`, "i"),
+		`The palette defines --${token} as ${value}`,
+	);
+for (const gone of [
+	"scroll-snap",
+	"backdrop-filter",
+	"/textures/",
+	"--ivory",
+	"--asche",
+	"--leinen",
+	"--sandstein",
+	"--terrakotta",
+	"--bone",
+])
+	assert.ok(!allStyles.includes(gone), `${gone} is no longer in the styles`);
+assert.ok(
+	builtStyles.some(([, text]) =>
+		/(^|[\s},])em\s*\{[^}]*font-style:\s*normal/.test(text),
+	),
+	"Emphasis overrides the browser's default slant",
+);
+for (const file of readdirSync("dist", { recursive: true }))
+	if (/\.(js|html)$/.test(file))
+		assert.ok(
+			!readFileSync(`dist/${file}`, "utf8").includes("localStorage.setItem"),
+			`${file}: nothing is written to browser storage`,
+		);
+console.log(
+	"Localized homepages, legal pages, contact forms, anchor links, metadata and redirects passed",
+);
