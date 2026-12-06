@@ -108,7 +108,10 @@
 	}
 </script>
 
-<div class="lab" style:--header-height="{barHeight}px">
+<div
+	class={["lab", { "is-still": forcedStill }]}
+	style:--header-height="{barHeight}px"
+>
 	<section
 		class="lab__bar"
 		aria-label="Steuerung des Prototyps"
@@ -371,5 +374,10 @@
 			grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
 			align-items: start;
 		}
+	}
+	/* The switch does what the reduced-motion rule in global.css does. */
+	.lab.is-still :global(*) {
+		/* biome-ignore lint/complexity/noImportantStyles: The switch must override scoped component transitions. */
+		transition: none !important;
 	}
 </style>
