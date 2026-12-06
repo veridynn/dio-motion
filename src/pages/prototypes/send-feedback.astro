@@ -1,0 +1,27 @@
+---
+import "../../styles/global.css";
+import Footer from "../../components/Footer.astro";
+import SendFeedbackLab from "../../components/prototypes/SendFeedbackLab.svelte";
+---
+
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex">
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+		<title>Prototypen: Rückmeldung nach dem Senden</title>
+	</head>
+	<body>
+		<main><SendFeedbackLab client:only="svelte" /></main>
+		<Footer locale="de" />
+	</body>
+</html>
+
+<style>
+	/* No navbar here: the lab's own bar takes its place. */
+	main {
+		padding-block-start: 0;
+	}
+</style>
