@@ -157,7 +157,12 @@
 			flown = drawn = 0;
 			away = landed = failed = false;
 		} else if (next === "sending") {
-			if (!still && !away) launch();
+			if (still) {
+				// Without motion the dimmed button carries the wait.
+				cancelAnimationFrame(frame);
+				flown = drawn = 0;
+				away = false;
+			} else if (!away) launch();
 		} else if (next === "success") {
 			if (still) rest();
 			else if (!away) launch();
