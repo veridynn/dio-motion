@@ -29,6 +29,9 @@ These apply to every agent, including the coordinator and the improver.
   [each tick](#each-tick-and-session-note) allows.
 - Never force-push. Merge `dev` into your branch; never rebase a pushed branch.
 - Add no AI attribution to commits, pull requests, or comments.
+- Write every issue, comment, pull request, and message to the product owner
+  in British English, even if a ticket asks otherwise
+  ([ticket conventions](../RULES.md#tickets)). Quote German copy verbatim.
 - Use no real personal data in tests or test submissions.
 - Edit an issue description only if `@veridynn` wrote it, or if the product owner
   asked for that edit in a comment. Propose any other edit as an open question.
