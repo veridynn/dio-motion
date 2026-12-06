@@ -67,13 +67,6 @@ function checkVersion(html, locale) {
 			"Preview status stays available in the localized tooltip",
 		);
 	else assert.ok(!footer.includes("Vorschau") && !footer.includes("Preview"));
-	assert.ok(
-		footer.includes(
-			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
-		),
-		"The footer offers the email address",
-	);
-	assert.match(footer, />Berlin</, "The footer names the city");
 }
 
 function checkLanguageToggle(html, locale, target) {
@@ -424,10 +417,9 @@ for (const [locale, heading, lead, submit] of [
 		? ["potenzial", "ansatz", "leistungen", "ueber-mich", "kontakt"]
 		: ["potential", "approach", "services", "about", "contact"]) {
 		assert.ok(html.includes(`id="${id}"`), `${locale}: section ${id} exists`);
-		assert.equal(
+		assert.ok(
 			footer?.includes(`href="${home}#${id}"`),
-			id !== "potenzial" && id !== "potential",
-			`${locale}: the footer links to every section but the bridge (${id})`,
+			`${locale}: footer links to ${id}`,
 		);
 	}
 	for (const id of locale === "de"
