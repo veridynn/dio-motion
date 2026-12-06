@@ -220,6 +220,10 @@
 	.contact__message h2:focus {
 		outline: none;
 	}
+	/* Inside a sentence nothing else marks these as links. */
+	.contact__message .text-link {
+		text-decoration: underline;
+	}
 	.contact__retry {
 		padding: 0;
 		border: 0;
@@ -253,18 +257,7 @@
 	@media (min-width: 861px) {
 		.contact__layout {
 			grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
-			align-items: first baseline;
-		}
-		/* Both columns share their first baseline. From there the form moves up
-		   until the capitals of its first label touch the heading's x-height. */
-		.contact__form {
-			position: relative;
-			top: calc(
-				var(--fs-label) *
-				var(--cap-height) -
-				var(--fs-section) *
-				var(--x-height)
-			);
+			align-items: start;
 		}
 		.is-ready:not(.is-entered) .contact__intro {
 			transform: translateX(var(--intro-offset, 0px));

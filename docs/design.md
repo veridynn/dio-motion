@@ -1,7 +1,8 @@
 # Design constraints
 
 The site follows the product owner's visual system: a light wall (`--putz`),
-dark slabs (`--smoke`) and one colour for action (`--akzent`). [tokens.css](../src/styles/tokens.css) owns the palette, type
+dark slabs (`--smoke`) and `--ink` for action; there is no accent colour (the
+maintainer's decision). [tokens.css](../src/styles/tokens.css) owns the palette, type
 scale, spacing and motion tokens. [global.css](../src/styles/global.css) imports
 them and owns base styles, shared controls, scroll reveals and view transitions.
 
@@ -16,12 +17,16 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
   and takes `font-weight: bolder`.
 - Two sections are always `2 × --section-y` apart. Sections are as high as their
   content; nothing snaps.
-- Buttons are small slabs (`.btn`): `--platte-hell` surface, `--akzent` border
-  and label, filled with `--akzent` on hover and while pressed. Preserve the
-  ordinary rounded-corner fallback for `corner-shape: squircle`.
-- `.text-link` is the inline link on the wall. [Link.astro](../src/components/Link.astro)
-  is the footer link: no underline, 44px tap area, and the footer sets its hover
-  colour (`--link-hover`) and the point it grows from (`--link-origin`).
+- Buttons (`.btn`) are a tint of their text colour that fills on hover;
+  `.btn--light` is the form on the slab. Only the send button is filled from the
+  start. Preserve the ordinary rounded-corner fallback for `corner-shape: squircle`.
+- `.text-link` is the inline link on the wall, with a 44px tap area. It is
+  underlined; from 861px with a fine pointer the underline shows on hover and
+  focus only. The email address below the form is always underlined. Links do
+  not grow. [Link.astro](../src/components/Link.astro) is the footer link: muted,
+  `--putz` on hover and focus.
+- Focus rings are `--ink` on the wall and `--putz` on the slab and on the navbar
+  while it stands on the hero.
 - Use [Icon.astro](../src/components/Icon.astro) for icons, with `name="github"`
   or `name="external-link"`. Add `inline` when an icon sits in text. SVG artwork
   stays in [src/assets/icons](../src/assets/icons/).
@@ -30,14 +35,17 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
 
 ## Navigation
 
-- The navbar always stands on the wall. It is transparent at the top and gets
-  the wall colour with a `--linie` border once the page runs under it. Its height
+- On the homepage the navbar stands on the hero in `--smoke` with light text.
+  Once the hero has left, and on every other page from the start, it is
+  translucent `--putz` with a blur and a `--linie` border. Its height
   (`--header-height`) feeds the hero height and every anchor's `scroll-margin-top`;
   change them together, or anchors land behind it.
 - The language toggle is one link that names the other language in that
   language. It works without JavaScript.
-- Below 861px the contact button floats at the bottom and fades out before the
-  contact section. Keyboard focus keeps it visible.
+- Below 861px the navbar has no request button. The hero carries it; once that
+  button has left the window a round icon button appears bottom right and fades
+  out before the contact section. Keyboard focus keeps it visible. Without
+  JavaScript it stays hidden.
 - Compact controls keep a 44px tap area at the default browser font size.
 
 ## Motion
@@ -45,14 +53,12 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
 Motion uses `opacity` and `transform` only. Hover transitions that move
 something sit inside `@media (hover: hover)`.
 
-- **Hero.** The slab lands once per page load and its shadow drifts a little
-  while the page scrolls. A language switch marks the new hero `is-settled`, so
-  the arrival does not replay.
+- **Hero.** It stands at once: no arrival, no reveal.
 - **Anchors.** [PageMotion.svelte](../src/components/PageMotion.svelte) scrolls
   same-page links with a critically damped spring
   ([motion.ts](../src/lib/motion.ts)) to the position a native jump reaches, then
   focuses the target. Wheel, touch and scroll keys cancel it. During a ride
-  `<html>` carries `is-riding` and reveals and the hero shadow rest; `ride-end`
+  `<html>` carries `is-riding` and reveals rest; `ride-end`
   fires on `document` afterwards. The skip link is left to the browser.
 - **Reveals.** `.reveal` elements fade up at every width. An element that leaves
   below the window is armed again; one that leaves above stays. Content already
@@ -80,26 +86,26 @@ something sit inside `@media (hover: hover)`.
 
 ## Contact fields
 
-- Fields are transparent with a `--linie` underline. Each real label stands
-  above its field in label style. From 861px the capitals of the first label
-  touch the x-height of the heading: both columns share their first baseline and
-  the form is offset by Manrope's `--x-height` and `--cap-height` ratios.
-- Focus doubles the underline in `--akzent`; the fields have no other focus ring.
+- Fields are transparent with a `--linie` underline. Each real label rests in
+  its empty field and moves above it on focus, on a value and on autofill; the
+  blank `placeholder` is the hook for that.
+- Focus doubles the underline in `--ink`; the fields have no other focus ring.
   Errors keep `--error` and must not change field dimensions: every field has a
   reserved error slot, and the email and message slots hold an `aria-hidden`
   sizing copy next to the live message.
 - The message starts at one line and grows to eight before it scrolls; native
   `field-sizing` handles this where supported, with a measurement fallback.
-- The send button is full width below 861px. While sending it keeps its label at
-  half opacity. The email alternative follows below it.
+- The send button is full width below 861px, with the email alternative below
+  it. From 861px the alternative stands left of the button; the button stays
+  first in the focus order. While sending the button keeps its label at half
+  opacity.
 
 ## Preferences
 
-- **Reduced motion:** no arrival, reveals, word roll, spring, entry, fades or
-  view transitions; every element is in its final state from the start. Colours
-  still fade: the global override limits every transition to colour properties
-  and must keep beating scoped component styles. View
-  transition animations are opted into with `prefers-reduced-motion: no-preference`.
+- **Reduced motion:** no reveals, word roll, spring, entry, fades or view
+  transitions; every element is in its final state from the start. The global
+  override switches every transition off, colour included, and must keep
+  beating scoped component styles. View transition animations are opted into with `prefers-reduced-motion: no-preference`.
 - **More contrast:** `--linie` becomes `--stone`, the scrolled navbar gets an
   `--ink` border and muted footer text becomes `--putz`.
 - **No JavaScript:** the final layout, all three About words, a visible form and
