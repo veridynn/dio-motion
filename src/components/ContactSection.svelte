@@ -227,12 +227,13 @@
 	.is-ready:not(.is-entered) .contact__form {
 		opacity: 0;
 	}
-	/* The text slides aside while the form fades in where it stands. */
+	/* The text slides aside while the form fades in where it stands. The way
+	   is long, so it takes 400 ms and starts and ends softly. */
 	.is-ready.is-entered .contact__intro {
-		transition: transform var(--motion-duration-reveal) var(--motion-ease-out);
+		transition: transform 0.4s ease-in-out;
 	}
 	.is-ready.is-entered .contact__form {
-		transition: opacity var(--motion-duration-reveal) var(--motion-ease-out);
+		transition: opacity 0.4s ease-in-out;
 	}
 	@media (min-width: 861px) {
 		.contact__layout {
