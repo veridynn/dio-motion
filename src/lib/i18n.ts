@@ -25,7 +25,7 @@ export const routes = {
 
 export const copy = {
 	de: {
-		homeTitle: "dio motion. — Persönliches Training in Berlin",
+		homeTitle: "dio motion. Persönliches Training in Berlin",
 		homeDescription:
 			"Persönliches Training in Berlin mit Silvo Miguel. Training, Ernährung und Ruhe mit Fokus und Struktur.",
 		cta: "Erstes Gespräch anfragen",
@@ -43,7 +43,7 @@ export const copy = {
 		privacy: "Datenschutzerklärung",
 		preview: "Vorschau",
 		hero: "Mittelmäßig war nie eine Option.",
-		bridge: "Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+		bridge: "Für alle, die Training ernst nehmen und Fortschritt erwarten.",
 		bridgeLead: "Fortschritt, der anhält und belastbar macht.",
 		approachHeading: [
 			["Das ", "Was", " ist austauschbar."],
@@ -52,20 +52,20 @@ export const copy = {
 		pillars: [
 			[
 				"Training",
-				"Jede Einheit setzt dort an, wo die letzte aufgehört hat. Fortschritt ist keine Zufallsvariable.",
+				"Jede Einheit setzt dort an, wo die letzte aufgehört hat, damit du planbar vorankommst.",
 			],
 			[
 				"Ernährung",
-				"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+				"Qualität, Rotation und Genuss: eine Ernährung, die zu deinem Alltag passt und die du durchhältst.",
 			],
 			[
 				"Ruhe",
-				"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
+				"Erholung gehört zum Training: In der Pause passt sich dein Körper an die Belastung an.",
 			],
 		],
 		assessment: "Standortbestimmung",
 		assessmentLead:
-			"Hautfaltenmessung. Muskelfunktionstests. Übungsausführung. Wir beginnen bei der Funktion und gehen gezielt in die Tiefe. Du gehst mit Klarheit und einem Plan.",
+			"Wir messen Hautfalten, testen die Muskelfunktion und prüfen deine Übungsausführung. Wir beginnen bei der Funktion und gehen gezielt in die Tiefe. Du gehst mit Klarheit und einem Plan.",
 		tiers: [
 			["Flexibles Kontingent", "Training nach Bedarf, ohne feste Taktung."],
 			[
@@ -78,8 +78,8 @@ export const copy = {
 		aboutPause: "Animation anhalten",
 		aboutResume: "Animation fortsetzen",
 		aboutLead: [
-			"Was sich vertieft, ist der Anspruch.",
-			"Präziser. Ruhiger. Konsequenter.",
+			"Mein Anspruch wächst weiter.",
+			"Meine Arbeit wird präziser, ruhiger und konsequenter.",
 		],
 		aboutBody: "Personal Training ist Maßarbeit.",
 		ready: "Bereit, wenn du es bist.",
@@ -104,7 +104,7 @@ export const copy = {
 		emailSubject: "Erstes Gespräch",
 	},
 	en: {
-		homeTitle: "dio motion. — Personal training in Berlin",
+		homeTitle: "dio motion. Personal training in Berlin",
 		homeDescription:
 			"Personal training in Berlin with Silvo Miguel. Training, nutrition and rest with focus and structure.",
 		cta: "Let’s talk",
@@ -122,23 +122,29 @@ export const copy = {
 		privacy: "Privacy policy",
 		preview: "Preview",
 		hero: "Mediocre was never an option.",
-		bridge: "For those who take training seriously – and expect progress.",
+		bridge: "For those who take training seriously and expect progress.",
 		bridgeLead: "Progress that lasts and builds resilience.",
 		approachHeading: [
 			["The ", "what", " is interchangeable."],
 			["The ", "how", " is craft."],
 		],
 		pillars: [
-			["Training", "Each session builds on the last. Progress is no accident."],
+			[
+				"Training",
+				"Each session builds on the last, so your progress is planned.",
+			],
 			[
 				"Nutrition",
-				"Quality, variety, enjoyment. Nutrition that fits your life – and that you can keep up.",
+				"Quality, variety and enjoyment: nutrition that fits your life and that you can keep up.",
 			],
-			["Rest", "Rest is the foundation: the space where change happens."],
+			[
+				"Rest",
+				"Rest is part of training: your body adapts to the load while you recover.",
+			],
 		],
 		assessment: "Initial assessment",
 		assessmentLead:
-			"Skinfold measurement. Muscle testing. Movement execution. We begin with function and look more closely where needed. You leave with clarity and a plan.",
+			"We measure skinfolds, test muscle function and check how you perform each exercise. We begin with function and look more closely where needed. You leave with clarity and a plan.",
 		tiers: [
 			["Open block", "Training when you need it, without a fixed schedule."],
 			["Focused block", "For a set period, with a clear structure."],
@@ -149,7 +155,7 @@ export const copy = {
 		aboutResume: "Resume animation",
 		aboutLead: [
 			"The standard keeps rising.",
-			"More precise. More considered. Steadier.",
+			"My work gets more precise, more considered and steadier.",
 		],
 		aboutBody: "Personal training is tailored to you.",
 		ready: "Ready when you are.",

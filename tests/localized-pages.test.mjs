@@ -144,10 +144,15 @@ for (const [locale, heading, lead, submit] of [
 	const approvedCopy =
 		locale === "de"
 			? [
-					"Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+					"<title>dio motion. Persönliches Training in Berlin</title>",
+					"Für alle, die Training ernst nehmen und Fortschritt erwarten.",
 					"Fortschritt, der anhält und belastbar macht.",
-					"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
-					"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
+					"Jede Einheit setzt dort an, wo die letzte aufgehört hat, damit du planbar vorankommst.",
+					"Qualität, Rotation und Genuss: eine Ernährung, die zu deinem Alltag passt und die du durchhältst.",
+					"Erholung gehört zum Training: In der Pause passt sich dein Körper an die Belastung an.",
+					"Wir messen Hautfalten, testen die Muskelfunktion und prüfen deine Übungsausführung.",
+					"Mein Anspruch wächst weiter.",
+					"Meine Arbeit wird präziser, ruhiger und konsequenter.",
 					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
 					"Training nach Bedarf, ohne feste Taktung.",
 					"Für einen definierten Zeitraum, mit klarem Rahmen.",
@@ -157,7 +162,13 @@ for (const [locale, heading, lead, submit] of [
 					"Persönliches Training in Berlin-Charlottenburg",
 				]
 			: [
-					"For those who take training seriously – and expect progress.",
+					"<title>dio motion. Personal training in Berlin</title>",
+					"For those who take training seriously and expect progress.",
+					"Each session builds on the last, so your progress is planned.",
+					"Quality, variety and enjoyment: nutrition that fits your life and that you can keep up.",
+					"Rest is part of training: your body adapts to the load while you recover.",
+					"We measure skinfolds, test muscle function and check how you perform each exercise.",
+					"My work gets more precise, more considered and steadier.",
 					"Progress that lasts and builds resilience.",
 					"Initial assessment",
 					"Open block",
@@ -477,6 +488,7 @@ for (const [de, en, deHeading, enHeading] of [
 		);
 		assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
 		assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`));
+		assert.ok(html.includes(`<title>${heading} · dio motion.</title>`));
 		assert.ok(
 			html.includes(`rel="canonical" href="https://diomotion.com${path}"`),
 		);
