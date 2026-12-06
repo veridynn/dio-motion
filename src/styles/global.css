@@ -260,7 +260,8 @@ section[tabindex="-1"]:focus {
 }
 .reveal.is-pending {
 	opacity: 0;
-	transform: translateY(var(--reveal-from, var(--motion-distance-reveal)));
+	/* Reveals fade in where they stand unless a component sets a start. */
+	transform: translateY(var(--reveal-from, 0));
 }
 .reveal.is-in {
 	transition:
