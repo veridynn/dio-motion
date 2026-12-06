@@ -42,17 +42,13 @@
 
 <svelte:window onscroll={queueUpdate} onresize={queueUpdate} />
 
-<!-- biome-ignore lint/a11y/useAnchorContent: The icon link has a translated aria-label; its SVG is decorative. -->
 <a
-	class="btn contact-shortcut"
+	class="btn btn--sm contact-shortcut"
 	class:is-hidden={visibleOpacity === 0}
 	style:--shortcut-opacity={visibleOpacity}
 	href={routes.contact[locale]}
-	aria-label={t.cta}
-	title={t.cta}
 	aria-hidden={visibleOpacity === 0 ? true : undefined}
 	tabindex={visibleOpacity === 0 ? -1 : 0}
-	data-astro-reload
 	onfocus={() => {
 		focused = true;
 	}}
@@ -60,38 +56,32 @@
 		focused = false;
 	}}
 >
-	<svg
-		width="24"
-		height="24"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="1.75"
-		stroke-linecap="round"
-		stroke-linejoin="round"
-		aria-hidden="true"
-	>
-		<circle cx="12" cy="12" r="4" />
-		<path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
-	</svg>
+	{t.cta}
 </a>
 
 <style>
+	/* The navbar's request button on small screens: it floats bottom centre
+	   and says what happens. Ink instead of oxblood, so it stays quiet over text. */
 	.contact-shortcut {
 		position: fixed;
 		z-index: 60;
-		right: calc(1rem + env(safe-area-inset-right));
-		bottom: calc(1rem + env(safe-area-inset-bottom));
-		width: 3.75rem;
-		height: 3.75rem;
-		padding: 0;
-		border-radius: 50% 50% 0 50%;
-		border-color: var(--leinen);
-		background: var(--ink);
-		color: var(--ivory);
-		box-shadow: 0 2px 16px rgba(25, 23, 20, 0.14);
+		left: 50%;
+		bottom: calc(1.5rem + env(safe-area-inset-bottom));
+		/* Centred with translate, so the pressed scale keeps the centring. */
+		translate: -50% 0;
+		border-color: var(--ink);
+		color: var(--ink);
+		background-color: var(--putz);
+		box-shadow: 0 2px 24px rgba(25, 23, 20, 0.14);
 		opacity: var(--shortcut-opacity, 1);
-		transition: background-color var(--motion-duration-fast) var(--motion-ease);
+	}
+	.contact-shortcut:active {
+		border-color: var(--akzent);
+	}
+	@media (hover: hover) {
+		.contact-shortcut:hover {
+			border-color: var(--akzent);
+		}
 	}
 	.contact-shortcut.is-hidden {
 		pointer-events: none;

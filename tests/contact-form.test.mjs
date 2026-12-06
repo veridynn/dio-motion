@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import { type } from "arktype";
 import {
-	clearContactDraft,
 	contactSchema,
 	formCodeSchema,
-	loadContactDraft,
-	saveContactDraft,
 	sendContact,
 } from "../src/lib/contact.ts";
 
@@ -164,95 +161,8 @@ for (const error of [
 assert.equal(
 	draft.message,
 	" Kraft? Ja!\n&subject=Andere Nachricht ",
-	"Submission does not mutate the draft",
+	"Submission does not mutate the input",
 );
 console.log(
 	"Validation, Form.taxi payloads, acceptance and delivery failures passed",
-);
-
-const storageKey = "dio-motion.contact-draft";
-const originalStorage = Object.getOwnPropertyDescriptor(
-	globalThis,
-	"localStorage",
-);
-const entries = new Map();
-const storage = {
-	getItem: (key) => entries.get(key) ?? null,
-	setItem: (key, value) => entries.set(key, value),
-	removeItem: (key) => entries.delete(key),
-};
-try {
-	Object.defineProperty(globalThis, "localStorage", {
-		configurable: true,
-		value: storage,
-	});
-	assert.equal(loadContactDraft(), undefined, "A missing draft stays empty");
-	const partial = {
-		name: " Zoë ",
-		email: "incomplete@",
-		message: " Unfinished \n",
-	};
-	saveContactDraft(partial);
-	assert.deepEqual(
-		JSON.parse(entries.get(storageKey)),
-		partial,
-		"Saving preserves unfinished input and whitespace",
-	);
-	assert.deepEqual(loadContactDraft(), partial);
-	for (const bad of [
-		"not JSON",
-		"null",
-		JSON.stringify({ name: "", email: "", message: 42 }),
-		JSON.stringify({ name: "", email: "" }),
-		JSON.stringify({ ...partial, name: "x".repeat(101) }),
-		JSON.stringify({ ...partial, email: "x".repeat(255) }),
-		JSON.stringify({ ...partial, message: "x".repeat(5001) }),
-		JSON.stringify({ ...partial, extra: "unexpected" }),
-	]) {
-		entries.set(storageKey, bad);
-		assert.equal(
-			loadContactDraft(),
-			undefined,
-			"Corrupt or oversized drafts are ignored",
-		);
-	}
-	saveContactDraft(partial);
-	clearContactDraft();
-	assert.ok(
-		!entries.has(storageKey),
-		"Confirmed success can remove the saved draft",
-	);
-	saveContactDraft(partial);
-	saveContactDraft({ name: "", email: "", message: "" });
-	assert.ok(
-		!entries.has(storageKey),
-		"Clearing the fields also removes the saved draft",
-	);
-	for (const method of ["getItem", "setItem", "removeItem"]) {
-		const original = storage[method];
-		storage[method] = () => {
-			throw new DOMException("Blocked", "SecurityError");
-		};
-		assert.equal(loadContactDraft(), undefined);
-		assert.doesNotThrow(() => saveContactDraft(partial));
-		assert.doesNotThrow(clearContactDraft);
-		storage[method] = original;
-		entries.clear();
-	}
-	Object.defineProperty(globalThis, "localStorage", {
-		configurable: true,
-		get() {
-			throw new DOMException("Blocked", "SecurityError");
-		},
-	});
-	assert.equal(loadContactDraft(), undefined);
-	assert.doesNotThrow(() => saveContactDraft(partial));
-	assert.doesNotThrow(clearContactDraft);
-} finally {
-	if (originalStorage)
-		Object.defineProperty(globalThis, "localStorage", originalStorage);
-	else delete globalThis.localStorage;
-}
-console.log(
-	"Raw draft persistence, corrupt input, clearing and unavailable storage passed",
 );

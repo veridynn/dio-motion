@@ -105,9 +105,10 @@ baseline commits while the immutable `dev-v0.1.0` tag points to the original
 history. Once a newer development tag exists on `dev`, Release Please stops at
 that release before reaching this fallback cutoff.
 
-The shared footer renders a compact build label, such as `v0.1.0+b4efbde`.
-It includes the short commit ID when available; local builds without one show
-only `v0.1.0`. Non-`prod` builds retain a `Vorschau`/`Preview` tooltip.
+Non-`prod` builds render a compact build label in the footer, such as
+`v0.1.0+b4efbde`, with a `Vorschau`/`Preview` tooltip. It includes the short
+commit ID when available; local builds without one show only `v0.1.0`. The
+production footer shows no version.
 HTML metadata records the version, full commit, and production/preview status.
 Cloudflare supplies `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA`; do not override
 them. Local builds without these variables are labelled previews.

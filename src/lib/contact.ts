@@ -11,41 +11,10 @@ export const contactSchema = type({
 export type ContactInput = typeof contactSchema.infer;
 export const formCodeSchema = type("string").matching(/^[A-Za-z0-9_-]+$/);
 const responseSchema = type({ success: "boolean" });
-const draftSchema = type({
-	"+": "reject",
-	name: "string <= 100",
-	email: "string <= 254",
-	message: "string <= 5000",
-});
-const draftKey = "dio-motion.contact-draft";
+export const emailAddress = "silvo@diomotion.com";
 
-export function loadContactDraft(): ContactInput | undefined {
-	try {
-		const stored = localStorage.getItem(draftKey);
-		return stored ? draftSchema.assert(JSON.parse(stored)) : undefined;
-	} catch {
-		return undefined;
-	}
-}
-
-export function saveContactDraft(input: ContactInput): void {
-	try {
-		if (!input.name && !input.email && !input.message) {
-			localStorage.removeItem(draftKey);
-		} else {
-			localStorage.setItem(draftKey, JSON.stringify(input));
-		}
-	} catch {
-		return;
-	}
-}
-
-export function clearContactDraft(): void {
-	try {
-		localStorage.removeItem(draftKey);
-	} catch {
-		return;
-	}
+export function emailHref(subject: string) {
+	return `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}`;
 }
 
 export async function sendContact(

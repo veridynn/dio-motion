@@ -30,17 +30,16 @@
 	box-sizing: border-box;
 }
 html {
-	scroll-behavior: smooth;
 	overscroll-behavior-x: none;
-	background: var(--smoke);
+	background: var(--putz);
 }
 body {
 	margin: 0;
 	font-family: var(--font);
 	font-weight: 400;
-	font-size: var(--fs-base);
+	font-size: var(--fs-body);
 	line-height: 1.7;
-	background: var(--ivory);
+	background-color: var(--putz);
 	color: var(--ink);
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
@@ -65,36 +64,63 @@ em {
 	font-weight: bolder;
 }
 
+/* Buttons are small slabs: a lighter surface with a small shadow that fills
+   with oxblood. */
 .btn {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--control-gap);
-	min-block-size: var(--control-height);
-	min-inline-size: var(--control-height-sm);
 	max-inline-size: 100%;
 	font-family: var(--font);
 	font-weight: 600;
-	letter-spacing: 0.02em;
-	font-size: var(--control-font-size);
-	line-height: var(--control-line-height);
-	padding: 0.75rem var(--control-padding-x);
+	font-size: 0.75rem;
+	line-height: 1;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
 	text-align: center;
-	border: 1px solid transparent;
+	text-decoration: none;
+	padding: 1rem 2rem;
+	border: 1px solid var(--akzent);
 	border-radius: var(--squircle-radius);
 	corner-shape: squircle;
-	color: var(--ink);
-	background: color-mix(in srgb, var(--ink) 8%, transparent);
-	text-decoration: none;
+	color: var(--akzent);
+	background-color: var(--platte-hell);
+	box-shadow:
+		0 1px 2px rgba(25, 23, 20, 0.14),
+		0 8px 18px -8px rgba(25, 23, 20, 0.3);
 	cursor: pointer;
 	transition:
-		background-color var(--motion-duration-fast) var(--motion-ease),
-		color var(--motion-duration-fast) var(--motion-ease),
-		border-color var(--motion-duration-fast) var(--motion-ease);
+		background-color var(--motion-duration-slow) var(--motion-ease),
+		color var(--motion-duration-slow) var(--motion-ease),
+		border-color var(--motion-duration-slow) var(--motion-ease),
+		box-shadow var(--motion-duration-press) ease-out,
+		transform var(--motion-duration-press) ease-out;
 }
-.btn:hover {
-	background: var(--ink);
-	color: var(--ivory);
+/* Pressed: the slab gives way at once, on touch-down. */
+.btn:active {
+	background-color: var(--akzent);
+	color: var(--putz);
+	box-shadow: 0 1px 1px rgba(25, 23, 20, 0.18);
+	transform: scale(0.97);
+	transition-duration: var(--motion-duration-press);
+}
+@media (hover: hover) {
+	.btn:hover {
+		background-color: var(--akzent);
+		color: var(--putz);
+	}
+}
+/* 37px high: the invisible pad brings the tap area above 44px. */
+.btn--sm {
+	padding: 0.75rem 1.5rem;
+	font-size: var(--fs-label);
+	white-space: nowrap;
+}
+.btn--sm::after {
+	content: "";
+	position: absolute;
+	inset: -6px;
 }
 
 img,
@@ -103,32 +129,30 @@ picture {
 	corner-shape: squircle;
 }
 
-.contact :is(input, textarea),
-.language-menu,
-.language-option {
+.contact :is(input, textarea) {
 	corner-shape: squircle;
 }
-.btn.contact-shortcut {
-	corner-shape: round;
-}
 
-.btn--sm {
-	min-block-size: var(--control-height-sm);
-	padding: 0.625rem var(--control-padding-x-sm);
-}
-
-.btn--light {
-	color: var(--ivory);
-	background: color-mix(in srgb, var(--ivory) 12%, transparent);
-}
-.btn--light:hover {
-	background: var(--ivory);
-	color: var(--ink);
-}
-
+/* Inline link on the light wall. */
 .text-link {
+	position: relative;
+	color: var(--graphit);
 	text-decoration: underline;
-	text-underline-offset: 0.2em;
+	text-decoration-color: var(--linie);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.3em;
+	transition: color var(--motion-duration-link) var(--motion-ease);
+}
+/* The tap area reaches 44px; the focus ring stays close to the text. */
+.text-link::after {
+	position: absolute;
+	inset: -0.6875rem 0;
+	content: "";
+}
+@media (hover: hover) {
+	.text-link:hover {
+		color: var(--akzent);
+	}
 }
 .icon {
 	display: inline-block;
@@ -143,19 +167,12 @@ picture {
 	vertical-align: middle;
 }
 @media (min-width: 861px) and (hover: hover) and (pointer: fine) {
-	.text-link {
-		text-decoration: none;
-	}
 	.text-link [data-icon="external-link"] {
 		opacity: 0;
 		transform: scale(var(--motion-scale-icon));
 		transition:
 			opacity var(--motion-duration-fast) var(--motion-ease-out),
 			transform var(--motion-duration-fast) var(--motion-ease-out);
-	}
-	.text-link:hover,
-	.text-link:focus-visible {
-		text-decoration: underline;
 	}
 	.text-link:hover [data-icon="external-link"],
 	.text-link:focus-visible [data-icon="external-link"] {
@@ -164,15 +181,14 @@ picture {
 	}
 }
 
+/* Sections are as high as their content. */
 .section {
 	padding: var(--section-y) var(--gutter);
-	min-height: var(--usable-height);
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
 }
-.section--light {
-	background: var(--ivory);
+/* Dark slab: hero and footer. */
+.stein {
+	background-color: var(--smoke);
+	color: var(--putz);
 }
 .wrap {
 	width: 100%;
@@ -185,39 +201,40 @@ picture {
 
 .h-display {
 	font-weight: 200;
-	font-size: var(--fs-xxxl);
+	font-size: var(--fs-display);
 	line-height: 1.1;
 	letter-spacing: -0.015em;
 }
 .h-section {
 	hyphens: manual;
 	font-weight: 300;
-	font-size: var(--fs-xl);
+	font-size: var(--fs-section);
 	line-height: 1.22;
 	letter-spacing: -0.01em;
 }
 .h-sub {
 	font-weight: 500;
-	font-size: var(--fs-md);
+	font-size: var(--fs-sub);
 	line-height: 1.35;
 }
 .lead {
 	font-weight: 400;
-	font-size: var(--fs-md);
+	font-size: var(--fs-lead);
 	line-height: 1.65;
-	color: var(--asche);
+	color: var(--graphit);
+	text-wrap: balance;
 }
 .body {
 	font-weight: 400;
-	font-size: var(--fs-base);
+	font-size: var(--fs-body);
 	line-height: 1.7;
-	color: var(--asche);
+	color: var(--graphit);
 }
 .meta {
 	font-weight: 400;
-	font-size: var(--fs-sm);
+	font-size: var(--fs-meta);
 	letter-spacing: 0.02em;
-	color: var(--asche);
+	color: var(--graphit);
 }
 body {
 	display: flex;
@@ -229,19 +246,20 @@ main {
 	padding-block-start: var(--header-height);
 }
 :focus-visible {
-	outline: 2px solid var(--sandstein);
-	outline-offset: 5px;
+	outline: 2px solid var(--akzent);
+	outline-offset: 4px;
+}
+/* Oxblood would be invisible on the dark slab. */
+.stein :focus-visible {
+	outline-color: var(--putz);
 }
 :is(.hero, section[id]) {
 	scroll-margin-top: var(--header-height);
 }
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
-	html:has(main .hero) {
-		scroll-snap-type: y proximity;
-	}
-	main:has(.hero) :is(.hero, .section) {
-		scroll-snap-align: center;
-	}
+/* An anchor ride focuses its section so Tab continues there; that is not a
+   control and gets no ring. */
+section[tabindex="-1"]:focus {
+	outline: none;
 }
 .skip-link {
 	position: fixed;
@@ -249,33 +267,30 @@ main {
 	left: 1rem;
 	z-index: 100;
 	padding: 1rem;
-	background: var(--ivory);
+	background: var(--putz);
 	color: var(--ink);
 	transform: translateY(-200%);
 }
 .skip-link:focus {
 	transform: none;
 }
-@media (min-width: 861px) {
-	.reveal.is-pending {
-		opacity: 0;
-		transform: translateY(var(--motion-distance-reveal));
-	}
-	.reveal.is-in {
-		transition:
-			opacity var(--motion-duration-reveal) var(--motion-ease-out),
-			transform var(--motion-duration-reveal) var(--motion-ease-out);
-	}
+.reveal.is-pending {
+	opacity: 0;
+	transform: translateY(var(--motion-distance-reveal));
+}
+.reveal.is-in {
+	transition:
+		opacity var(--motion-duration-reveal) ease-out,
+		transform var(--motion-duration-reveal) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
 	*,
 	*::before,
 	*::after {
+		/* Colours may still fade; nothing else moves. */
 		/* biome-ignore lint/complexity/noImportantStyles: Reduced motion must override scoped component transitions. */
-		transition: none !important;
+		transition-property:
+			color, background-color, border-color, text-decoration-color, fill, stroke !important;
 	}
 	.reveal.is-pending {
 		opacity: 1;
@@ -289,4 +304,73 @@ main {
 .reveal.is-pending:focus-within {
 	opacity: 1;
 	transform: none;
+}
+
+/* Page and language changes run as view transitions. */
+@keyframes page-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* First load. The root element survives client-side navigation, so the
+	   page never fades in twice. */
+	html {
+		animation: page-in 0.7s ease-out;
+	}
+	/* Page change: the old page leaves before the new one arrives. */
+	html:not([data-language-switch])::view-transition-old(root) {
+		animation: page-out 0.35s ease-in both;
+	}
+	html:not([data-language-switch])::view-transition-new(root) {
+		animation: page-in 0.7s ease-out 0.35s both;
+	}
+	/* Language switch: both versions cross-fade where they stand. */
+	html[data-language-switch]::view-transition-group(*) {
+		animation-duration: 0.5s;
+		animation-timing-function: ease-in-out;
+	}
+	html[data-language-switch]::view-transition-old(*),
+	html[data-language-switch]::view-transition-new(*) {
+		animation-duration: 0.5s;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		/* biome-ignore lint/complexity/noImportantStyles: The browser's own cross-fade must not run either. */
+		animation: none !important;
+	}
+}
+/* Each block is named only for the language switch, so one whose height
+   differs glides to its new place instead of jumping. */
+html[data-language-switch] .hero-wrap {
+	view-transition-name: hero;
+}
+html[data-language-switch] main > section:nth-of-type(1) {
+	view-transition-name: section-1;
+}
+html[data-language-switch] main > section:nth-of-type(2) {
+	view-transition-name: section-2;
+}
+html[data-language-switch] main > section:nth-of-type(3) {
+	view-transition-name: section-3;
+}
+html[data-language-switch] main > section:nth-of-type(4) {
+	view-transition-name: section-4;
+}
+html[data-language-switch] .contact {
+	view-transition-name: contact;
+}
+html[data-language-switch] .contact-shortcut {
+	view-transition-name: contact-shortcut;
+}
+html[data-language-switch] .footer {
+	view-transition-name: footer;
 }

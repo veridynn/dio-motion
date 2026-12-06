@@ -7,7 +7,9 @@ interface Props extends HTMLAttributes<"a"> {
 }
 const { href, class: className, ...attributes } = Astro.props;
 const destination = new URL(href, Astro.url);
-const external = destination.origin !== Astro.url.origin;
+const external =
+	destination.protocol.startsWith("http") &&
+	destination.origin !== Astro.url.origin;
 ---
 
 <a href={href} {...attributes} class:list={["text-link", className]}>
@@ -16,12 +18,23 @@ const external = destination.origin !== Astro.url.origin;
 </a>
 
 <style>
+	/* The footer sets the hover colour and the point a link grows from. */
 	a {
+		display: inline-block;
 		color: inherit;
-		transition: color var(--motion-duration-normal) var(--motion-ease);
+		text-decoration: none;
+		transform-origin: var(--link-origin, center);
+		transition:
+			color var(--motion-duration-link) var(--motion-ease),
+			transform var(--motion-duration-link) ease-out;
 	}
-	a:hover,
 	a:focus-visible {
-		color: var(--ivory);
+		color: var(--link-hover, var(--putz));
+	}
+	@media (hover: hover) {
+		a:hover {
+			color: var(--link-hover, var(--putz));
+			transform: scale(1.03);
+		}
 	}
 </style>
