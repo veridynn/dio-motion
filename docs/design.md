@@ -61,9 +61,9 @@ something sit inside `@media (hover: hover)`.
   `<html>` carries `is-riding` and reveals rest; `ride-end`
   fires on `document` afterwards. The skip link is left to the browser.
 - **Reveals.** `.reveal` elements fade up at every width; the three pillars in
-  03 come down from above instead (`--reveal-from`). An element that leaves
-  below the window is armed again; one that leaves above stays. Content already
-  in view after a ride or a language switch stands at once.
+  03 come down from above instead (`--reveal-from`). Each one plays once per page
+  view: only what lies below the window on load is armed. Content already in
+  view after a ride or a language switch stands at once.
 - **About heading.** [AboutHeading.svelte](../src/components/AboutHeading.svelte)
   keeps a fixed prefix and rolls its three words upwards. Screen readers get one
   complete static heading. A button that is visible on keyboard focus pauses the
