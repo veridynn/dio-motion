@@ -316,8 +316,8 @@ for (const [locale, heading, lead, submit] of [
 		)?.[0];
 		assert.ok(input?.includes(`id="${id}"`));
 		assert.ok(
-			!input.includes("placeholder"),
-			"Fields carry no placeholder: the label stands above the field",
+			input.includes('placeholder=" "'),
+			"Floating labels have a blank placeholder hook",
 		);
 		assert.ok(
 			contact.indexOf(`for="${id}"`) < contact.indexOf(input),
