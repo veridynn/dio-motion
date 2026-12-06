@@ -64,63 +64,49 @@ em {
 	font-weight: bolder;
 }
 
-/* Buttons are small slabs: a lighter surface with a small shadow that fills
-   with oxblood. */
+/* Buttons: a tint of the text colour that fills on hover. */
 .btn {
-	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	min-block-size: 3rem;
 	max-inline-size: 100%;
 	font-family: var(--font);
 	font-weight: 600;
-	font-size: 0.75rem;
-	line-height: 1;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
+	font-size: var(--fs-meta);
+	line-height: 1.5;
+	letter-spacing: 0.02em;
 	text-align: center;
 	text-decoration: none;
-	padding: 1rem 2rem;
-	border: 1px solid var(--akzent);
+	padding: 0.75rem var(--space-lg);
+	border: 1px solid transparent;
 	border-radius: var(--squircle-radius);
 	corner-shape: squircle;
-	color: var(--akzent);
-	background-color: var(--platte-hell);
-	box-shadow:
-		0 1px 2px rgba(25, 23, 20, 0.14),
-		0 8px 18px -8px rgba(25, 23, 20, 0.3);
+	color: var(--ink);
+	background-color: color-mix(in srgb, var(--ink) 8%, transparent);
 	cursor: pointer;
 	transition:
-		background-color var(--motion-duration-slow) var(--motion-ease),
-		color var(--motion-duration-slow) var(--motion-ease),
-		border-color var(--motion-duration-slow) var(--motion-ease),
-		box-shadow var(--motion-duration-press) ease-out,
-		transform var(--motion-duration-press) ease-out;
+		background-color var(--motion-duration-fast) var(--motion-ease),
+		color var(--motion-duration-fast) var(--motion-ease);
 }
-/* Pressed: the slab gives way at once, on touch-down. */
-.btn:active {
-	background-color: var(--akzent);
+.btn--sm {
+	min-block-size: var(--control-height-sm);
+	padding: 0.625rem var(--space-md);
+}
+/* On the dark slab. */
+.btn--light {
 	color: var(--putz);
-	box-shadow: 0 1px 1px rgba(25, 23, 20, 0.18);
-	transform: scale(0.97);
-	transition-duration: var(--motion-duration-press);
+	background-color: color-mix(in srgb, var(--putz) 12%, transparent);
 }
 @media (hover: hover) {
 	.btn:hover {
-		background-color: var(--akzent);
+		background-color: var(--ink);
 		color: var(--putz);
 	}
-}
-/* 37px high: the invisible pad brings the tap area above 44px. */
-.btn--sm {
-	padding: 0.75rem 1.5rem;
-	font-size: var(--fs-label);
-	white-space: nowrap;
-}
-.btn--sm::after {
-	content: "";
-	position: absolute;
-	inset: -6px;
+	.btn--light:hover {
+		background-color: var(--putz);
+		color: var(--ink);
+	}
 }
 
 img,
@@ -133,26 +119,17 @@ picture {
 	corner-shape: squircle;
 }
 
-/* Inline link on the light wall. */
 .text-link {
 	position: relative;
-	color: var(--graphit);
+	color: inherit;
 	text-decoration: underline;
-	text-decoration-color: var(--linie);
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.3em;
-	transition: color var(--motion-duration-link) var(--motion-ease);
+	text-underline-offset: 0.2em;
 }
 /* The tap area reaches 44px; the focus ring stays close to the text. */
 .text-link::after {
 	position: absolute;
 	inset: -0.6875rem 0;
 	content: "";
-}
-@media (hover: hover) {
-	.text-link:hover {
-		color: var(--akzent);
-	}
 }
 .icon {
 	display: inline-block;
@@ -167,12 +144,19 @@ picture {
 	vertical-align: middle;
 }
 @media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+	.text-link {
+		text-decoration: none;
+	}
 	.text-link [data-icon="external-link"] {
 		opacity: 0;
 		transform: scale(var(--motion-scale-icon));
 		transition:
 			opacity var(--motion-duration-fast) var(--motion-ease-out),
 			transform var(--motion-duration-fast) var(--motion-ease-out);
+	}
+	.text-link:hover,
+	.text-link:focus-visible {
+		text-decoration: underline;
 	}
 	.text-link:hover [data-icon="external-link"],
 	.text-link:focus-visible [data-icon="external-link"] {
@@ -246,10 +230,10 @@ main {
 	padding-block-start: var(--header-height);
 }
 :focus-visible {
-	outline: 2px solid var(--akzent);
+	outline: 2px solid var(--ink);
 	outline-offset: 4px;
 }
-/* Oxblood would be invisible on the dark slab. */
+/* Ink would be invisible on the dark slab. */
 .stein :focus-visible {
 	outline-color: var(--putz);
 }
@@ -287,10 +271,8 @@ section[tabindex="-1"]:focus {
 	*,
 	*::before,
 	*::after {
-		/* Colours may still fade; nothing else moves. */
 		/* biome-ignore lint/complexity/noImportantStyles: Reduced motion must override scoped component transitions. */
-		transition-property:
-			color, background-color, border-color, text-decoration-color, fill, stroke !important;
+		transition: none !important;
 	}
 	.reveal.is-pending {
 		opacity: 1;
@@ -350,7 +332,7 @@ section[tabindex="-1"]:focus {
 }
 /* Each block is named only for the language switch, so one whose height
    differs glides to its new place instead of jumping. */
-html[data-language-switch] .hero-wrap {
+html[data-language-switch] .hero {
 	view-transition-name: hero;
 }
 html[data-language-switch] main > section:nth-of-type(1) {

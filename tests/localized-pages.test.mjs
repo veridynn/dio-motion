@@ -129,12 +129,17 @@ for (const [locale, heading, lead, submit] of [
 	assert.ok(html.includes(heading), `${locale} has a translated heading`);
 	const cta = locale === "de" ? "Erstes Gespräch anfragen" : "Let’s talk";
 	const shortcut = html.match(
-		/<a\b[^>]*class="[^"]*\bcontact-shortcut\b[^"]*"[^>]*>(.*?)<\/a>/s,
-	)?.[1];
-	assert.equal(
-		shortcut?.replace(/<!--.*?-->/gs, "").trim(),
-		cta,
-		"The floating mobile button shows the navbar button's text, without an icon",
+		/<a\b[^>]*class="[^"]*\bcontact-shortcut\b[^"]*"[^>]*>.*?<\/a>/s,
+	)?.[0];
+	assert.ok(
+		shortcut?.includes(`aria-label="${cta}"`) &&
+			/<svg[^>]*aria-hidden="true"/.test(shortcut),
+		"The floating mobile button is an icon named like the navbar button",
+	);
+	assert.match(
+		shortcut,
+		/aria-hidden="true"[^>]*tabindex="-1"|tabindex="-1"[^>]*aria-hidden="true"/,
+		"The floating mobile button waits while the hero button is in view",
 	);
 	const approvedCopy =
 		locale === "de"
@@ -180,10 +185,12 @@ for (const [locale, heading, lead, submit] of [
 		!hero.includes("Charlottenburg"),
 		"The footer tagline does not replace the hero tagline",
 	);
-	assert.doesNotMatch(
-		hero,
-		/<a\b|<button\b/,
-		"The hero slab carries the sentence and subline, no button",
+	assert.equal(
+		hero
+			.match(/<a\b[^>]*class="[^"]*\bhero__cta\b[^"]*"[^>]*>(.*?)<\/a>/s)?.[1]
+			.trim(),
+		cta,
+		"The hero carries the request button",
 	);
 	const aboutId = locale === "de" ? "ueber-mich" : "about";
 	const about = html.match(
@@ -409,8 +416,8 @@ for (const [locale, heading, lead, submit] of [
 	}
 	assert.equal(
 		(html.match(new RegExp(`href="${home}#${contactId}"`, "g")) || []).length,
-		3,
-		"Header, mobile and footer links target the form",
+		4,
+		"Header, mobile, hero and footer links target the form",
 	);
 	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
 	for (const id of locale === "de"
@@ -484,10 +491,10 @@ for (const [de, en, deHeading, enHeading] of [
 				"Footer links to the localized legal page",
 			);
 		}
-		assert.doesNotMatch(
+		assert.match(
 			html,
 			/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
-			"Every page starts with a transparent navbar on the light wall",
+			"Legal navigation renders with the light surface before hydration",
 		);
 		assert.ok(
 			!html.includes("<form"),
@@ -524,7 +531,6 @@ const allStyles = builtStyles.map(([, text]) => text).join("\n");
 for (const [token, value] of [
 	["putz", "#e4dcd3"],
 	["smoke", "#3e322a"],
-	["akzent", "#723531"],
 	["platte-hell", "#ede7e0"],
 ])
 	assert.match(
@@ -534,7 +540,7 @@ for (const [token, value] of [
 	);
 for (const gone of [
 	"scroll-snap",
-	"backdrop-filter",
+	"--akzent",
 	"/textures/",
 	"--ivory",
 	"--asche",

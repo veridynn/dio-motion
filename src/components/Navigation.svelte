@@ -6,37 +6,50 @@
 	let { locale, page }: { locale: Locale; page: Page } = $props();
 	const t = $derived(copy[locale]);
 	let scrolled = $state(false);
-	let sentinel: HTMLElement;
 
 	onMount(() => {
-		const observer = new IntersectionObserver(([entry]) => {
-			scrolled = !entry.isIntersecting;
-		});
-		observer.observe(sentinel);
-		return () => observer.disconnect();
+		let observer: IntersectionObserver | undefined;
+		// The navbar is dark while the hero is behind or below it.
+		function observeHero() {
+			observer?.disconnect();
+			const hero = document.querySelector(".hero");
+			scrolled = !hero;
+			if (!hero) return;
+			const headerHeight = document.querySelector(".nav")?.clientHeight ?? 92;
+			observer = new IntersectionObserver(
+				([entry]) => {
+					scrolled = !entry.isIntersecting;
+				},
+				{ rootMargin: `-${headerHeight}px 0px 0px 0px` },
+			);
+			observer.observe(hero);
+		}
+		observeHero();
+		document.addEventListener("astro:page-load", observeHero);
+		return () => {
+			observer?.disconnect();
+			document.removeEventListener("astro:page-load", observeHero);
+		};
 	});
 </script>
 
-<!-- Marks the top of the page: the navbar gets its ground once this has left. -->
-<span class="top-sentinel" bind:this={sentinel} aria-hidden="true"></span>
-<nav class="nav" class:is-scrolled={scrolled} aria-label={t.navigation}>
+<nav
+	class="nav"
+	class:is-scrolled={page !== "home" || scrolled}
+	aria-label={t.navigation}
+>
 	<a class="wordmark" href={routes.home[locale]}>dio motion.</a>
 	<div class="nav__actions">
 		{#if page === "home"}
-			<a class="btn btn--sm" href={routes.contact[locale]}>{t.cta}</a>
+			<a class="btn btn--sm btn--light" href={routes.contact[locale]}
+				>{t.cta}</a
+			>
 		{/if}
 		<LanguageSwitch {locale} {page} />
 	</div>
 </nav>
 
 <style>
-	.top-sentinel {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 1px;
-		height: 1px;
-	}
 	.nav {
 		position: fixed;
 		inset: 0 0 auto 0;
@@ -49,18 +62,37 @@
 		gap: var(--space-md);
 		block-size: var(--header-height);
 		padding: 0 var(--gutter);
+		color: var(--putz);
+		background-color: var(--smoke);
 		border-bottom: 1px solid transparent;
 		transition:
+			color var(--motion-duration-slow) var(--motion-ease),
 			background-color var(--motion-duration-slow) var(--motion-ease),
 			border-color var(--motion-duration-slow) var(--motion-ease);
 	}
-	/* Opaque, without a blur: a blurred backdrop stutters while scrolling. */
 	.nav.is-scrolled {
-		background-color: var(--putz);
+		color: var(--ink);
+		background-color: rgba(var(--putz-rgb), 0.92);
+		backdrop-filter: blur(10px);
 		border-bottom-color: var(--linie);
+	}
+	/* Ink would be invisible on the dark hero. */
+	.nav:not(.is-scrolled) :global(:focus-visible) {
+		outline-color: var(--putz);
+	}
+	.nav.is-scrolled :global(.btn--light) {
+		color: var(--ink);
+		background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+	@media (hover: hover) {
+		.nav.is-scrolled :global(.btn--light:hover) {
+			background-color: var(--ink);
+			color: var(--putz);
+		}
 	}
 	@media (prefers-contrast: more) {
 		.nav.is-scrolled {
+			background-color: var(--putz);
 			border-bottom-color: var(--ink);
 		}
 	}
@@ -71,21 +103,15 @@
 		font-size: var(--fs-wordmark);
 		font-weight: 500;
 		letter-spacing: 0.01em;
-		color: var(--ink);
+		color: inherit;
 		text-decoration: none;
-		transition: transform var(--motion-duration-link) ease-out;
-	}
-	@media (hover: hover) {
-		.wordmark:hover {
-			transform: scale(1.03);
-		}
 	}
 	.nav__actions {
 		display: flex;
 		align-items: center;
 		gap: var(--space-lg);
 	}
-	/* Below this width the request button floats at the bottom instead. */
+	/* Below this width the request button is in the hero and floats later. */
 	.nav .btn {
 		display: none;
 	}
