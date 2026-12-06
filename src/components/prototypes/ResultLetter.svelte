@@ -170,7 +170,7 @@
 		overflow-wrap: anywhere;
 	}
 	.from {
-		max-width: 52%;
+		max-width: calc(100% - min(11rem, 44%) - 0.5rem);
 	}
 	.to {
 		justify-self: center;

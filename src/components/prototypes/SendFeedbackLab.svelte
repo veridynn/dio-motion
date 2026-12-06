@@ -82,7 +82,8 @@
 		// A delivered message is done: the form comes back empty.
 		if (next === "idle" && phase === "success") draft = { ...empty };
 		if (next !== "idle") {
-			if (!draft.message) draft = { ...example };
+			if (!draft.message) draft = { ...example, email: draft.email };
+			if (!draft.email) draft.email = example.email;
 			sentAt = clock.format(new Date());
 		}
 		phase = next;
@@ -105,9 +106,10 @@
 
 	function answer(result: "success" | "error") {
 		const active = document.activeElement;
-		// Success was shown at the press, so the visitor may be elsewhere by now:
-		// then the failure must not pull focus away.
+		// Where success was shown at the press, the visitor may be elsewhere by
+		// now: then the failure must not pull focus away.
 		const movedOn =
+			variant !== "current" &&
 			result === "error" &&
 			active !== null &&
 			active !== document.body &&

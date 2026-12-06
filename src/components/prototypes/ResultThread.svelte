@@ -70,7 +70,7 @@
 		{#if away}
 			<div class="thread">
 				<p class="bubble" style:corner-shape="squircle" use:lift>
-					{draft.message}
+					<span>{draft.message}</span>
 				</p>
 				{#if failed}
 					<p
@@ -154,6 +154,9 @@
 		color: var(--putz);
 		font-size: var(--fs-lead);
 		line-height: 1.5;
+	}
+	/* Clamped inside the padding, so no cut line shows below the last one. */
+	.bubble span {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		display: -webkit-box;

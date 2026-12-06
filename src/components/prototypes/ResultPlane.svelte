@@ -44,11 +44,12 @@
 		// The line crosses itself here; the loop stands above this point.
 		const x = w * 0.4;
 		const y = Math.min(h * 0.7, by - h * 0.14);
-		const tall = Math.min(h * 0.32, y - h * 0.34);
+		const tall = Math.min(h * 0.32, y - h * 0.34, w * 0.42);
 		const wide = tall * 0.44;
-		// The way out swings clear of the loop before it climbs.
-		const away = Math.max(w * 0.3, wide * 3.2);
 		const ex = w - 18;
+		// The way out swings clear of the loop before it climbs.
+		const away = Math.min(Math.max(w * 0.3, wide * 3.2), (ex - x) * 0.75);
+		const climb = Math.min(h * 0.27, (ex - x) * 0.35);
 		const ey = 22;
 		// The line enters and leaves the crossing 18 degrees off level.
 		const dx = 0.951;
@@ -58,7 +59,7 @@
 			`C${bx - w * 0.34} ${by + h * 0.02} ${x - w * 0.34 * dx} ${y + w * 0.34 * dy} ${x} ${y}`,
 			`C${x + wide * 1.7} ${y - wide * 0.55} ${x + wide * 1.15} ${y - tall} ${x} ${y - tall}`,
 			`C${x - wide * 1.15} ${y - tall} ${x - wide * 1.7} ${y - wide * 0.55} ${x} ${y}`,
-			`C${x + away * dx} ${y + away * dy} ${ex - h * 0.27} ${ey + h * 0.32} ${ex} ${ey}`,
+			`C${x + away * dx} ${y + away * dy} ${ex - climb} ${ey + h * 0.32} ${ex} ${ey}`,
 		].join("");
 		const measure = document.createElementNS(
 			"http://www.w3.org/2000/svg",
@@ -86,6 +87,10 @@
 
 	async function comeBack() {
 		const mine = ++run;
+		// Nose first on the way back, too.
+		column
+			?.querySelector<HTMLElement>(".plane")
+			?.style.setProperty("offset-rotate", "reverse");
 		for (const motion of motions) {
 			motion.updatePlaybackRate(-3);
 			motion.play();
