@@ -96,8 +96,9 @@ something sit inside `@media (hover: hover)`.
 ## Preferences
 
 - **Reduced motion:** no arrival, reveals, word roll, spring, entry, fades or
-  view transitions; every element is in its final state from the start. The
-  global transition override must keep beating scoped component styles. View
+  view transitions; every element is in its final state from the start. Colours
+  still fade: the global override limits every transition to colour properties
+  and must keep beating scoped component styles. View
   transition animations are opted into with `prefers-reduced-motion: no-preference`.
 - **More contrast:** `--linie` becomes `--stone`, the scrolled navbar gets an
   `--ink` border and muted footer text becomes `--putz`.

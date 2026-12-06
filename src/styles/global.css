@@ -287,8 +287,10 @@ section[tabindex="-1"]:focus {
 	*,
 	*::before,
 	*::after {
+		/* Colours may still fade; nothing else moves. */
 		/* biome-ignore lint/complexity/noImportantStyles: Reduced motion must override scoped component transitions. */
-		transition: none !important;
+		transition-property:
+			color, background-color, border-color, text-decoration-color, fill, stroke !important;
 	}
 	.reveal.is-pending {
 		opacity: 1;
