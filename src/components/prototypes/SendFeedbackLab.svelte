@@ -4,6 +4,7 @@
 	import type { Announce, Draft, Phase } from "./lab";
 	import ResultCurrent from "./ResultCurrent.svelte";
 	import ResultLine from "./ResultLine.svelte";
+	import ResultPlane from "./ResultPlane.svelte";
 
 	// Throwaway prototypes for #69: three ways to show what happens after
 	// "Anfrage senden", switchable with ?variant=. Nothing is sent or stored:
@@ -11,6 +12,7 @@
 	const variants = {
 		current: ["Heute", ResultCurrent],
 		line: ["Zeile", ResultLine],
+		plane: ["Papierflieger", ResultPlane],
 	} as const;
 	type Variant = keyof typeof variants;
 	const phases: [Phase, string][] = [
