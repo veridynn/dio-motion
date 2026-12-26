@@ -45,6 +45,7 @@ export const copy = {
 		hero: "Mittelmäßig war nie eine Option.",
 		bridge: "Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
 		bridgeLead: "Fortschritt, der anhält und belastbar macht.",
+		photoAlt: "Silvo Miguel sitzt auf einer breiten Treppe.",
 		approachHeading: [
 			["Das ", "Was", " ist austauschbar."],
 			["Das ", "Wie", " ist Handwerk."],
@@ -73,6 +74,7 @@ export const copy = {
 				"Für einen definierten Zeitraum, mit klarem Rahmen.",
 			],
 		],
+		portraitAlt: "Silvo Miguel steht vor einer hellen Wand.",
 		aboutHeading: "Bewegung als",
 		aboutWords: ["Instinkt.", "Studium.", "Handwerk."],
 		aboutPause: "Animation anhalten",
@@ -124,6 +126,7 @@ export const copy = {
 		hero: "Mediocre was never an option.",
 		bridge: "For those who take training seriously – and expect progress.",
 		bridgeLead: "Progress that lasts and builds resilience.",
+		photoAlt: "Silvo Miguel sitting on a wide flight of steps.",
 		approachHeading: [
 			["The ", "what", " is interchangeable."],
 			["The ", "how", " is craft."],
@@ -143,6 +146,7 @@ export const copy = {
 			["Open block", "Training when you need it, without a fixed schedule."],
 			["Focused block", "For a set period, with a clear structure."],
 		],
+		portraitAlt: "Silvo Miguel standing in front of a pale wall.",
 		aboutHeading: "Movement as",
 		aboutWords: ["instinct.", "study.", "craft."],
 		aboutPause: "Pause animation",

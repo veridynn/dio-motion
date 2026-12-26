@@ -1,0 +1,37 @@
+---
+import { Image } from "astro:assets";
+import stairs from "../../assets/photos/photo-after-02.jpg";
+import { copy, type Locale } from "../../lib/i18n";
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<div class="photo">
+	<Image
+		src={stairs}
+		alt={copy[locale].photoAlt}
+		widths={[2212, 3318, 4424]}
+		sizes="max(2212px, 88vw)"
+	/>
+</div>
+<style>
+	/* A band with the page margin. Narrow windows keep the height and lose
+	   only the sides. */
+	.photo {
+		margin: calc(0.6 * var(--section-y)) var(--gutter)
+			calc(0.4 * var(--section-y));
+	}
+	.photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+		min-height: 28rem;
+		object-fit: cover;
+		/* The face stands 4.7rem left of the middle of the 28rem high photo;
+		   the limit keeps the left edge covered in very wide windows. */
+		object-position: min(50% + 4.7rem, 0px) 50%;
+	}
+</style>

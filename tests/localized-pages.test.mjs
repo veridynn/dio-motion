@@ -192,6 +192,23 @@ for (const [locale, heading, lead, submit] of [
 		cta,
 		"The hero carries the request button",
 	);
+	const images = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+	assert.equal(images.length, 2, "The homepage shows both photos");
+	for (const [index, alt] of (locale === "de"
+		? [
+				"Silvo Miguel sitzt auf einer breiten Treppe.",
+				"Silvo Miguel steht vor einer hellen Wand.",
+			]
+		: [
+				"Silvo Miguel sitting on a wide flight of steps.",
+				"Silvo Miguel standing in front of a pale wall.",
+			]
+	).entries()) {
+		assert.ok(images[index].includes(`alt="${alt}"`), `${locale}: ${alt}`);
+		assert.match(images[index], /\bwidth="\d+"/);
+		assert.match(images[index], /\bheight="\d+"/);
+		assert.match(images[index], /\bsrcset="/);
+	}
 	const aboutId = locale === "de" ? "ueber-mich" : "about";
 	const about = html.match(
 		new RegExp(`<section\\b[^>]*id="${aboutId}"[^>]*>(.*?)<\\/section>`, "s"),
@@ -531,7 +548,6 @@ const allStyles = builtStyles.map(([, text]) => text).join("\n");
 for (const [token, value] of [
 	["putz", "#e4dcd3"],
 	["smoke", "#3e322a"],
-	["platte-hell", "#ede7e0"],
 ])
 	assert.match(
 		allStyles,

@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../../assets/photos/photo-section-05.jpg";
 import { copy, type Locale, sectionIds } from "../../lib/i18n";
 import AboutHeading from "../AboutHeading.svelte";
 
@@ -12,7 +14,12 @@ const t = copy[locale];
 <section class="section" id={sectionIds.about[locale]}>
 	<div class="wrap about">
 		<div class="portrait reveal">
-			<span>Silvo Miguel<br>Personal Trainer · Berlin</span>
+			<Image
+				src={portrait}
+				alt={t.portraitAlt}
+				widths={[450, 900, 1350]}
+				sizes="(min-width: 861px) min(38vw, 26rem), 88vw"
+			/>
 		</div>
 		<div class="about__text">
 			<div class="reveal">
@@ -31,22 +38,10 @@ const t = copy[locale];
 		gap: clamp(2.5rem, 7vw, 6rem);
 		align-items: center;
 	}
-	.portrait {
-		aspect-ratio: 4 / 5;
-		background: var(--platte-hell);
-		border-radius: var(--squircle-radius);
-		corner-shape: squircle;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 2rem;
-		text-align: center;
-	}
-	.portrait span {
-		font-size: 0.75rem;
-		line-height: 1.7;
-		letter-spacing: 0.03em;
-		color: var(--graphit);
+	.portrait img {
+		display: block;
+		width: 100%;
+		height: auto;
 	}
 	.about__text > * + * {
 		margin-top: var(--space-lg);
