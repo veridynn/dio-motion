@@ -12,7 +12,7 @@
 		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro",
-		"test": "node --experimental-strip-types tests/contact-form.test.mjs && node --experimental-strip-types tests/motion.test.mjs",
+		"test": "node --experimental-strip-types tests/motion.test.mjs",
 		"test:deployments": "node --test tests/deployments.test.mjs",
 		"test:release": "node --test tests/release.test.mjs",
 		"check": "biome check . && astro check && svelte-check --tsconfig ./tsconfig.json",
@@ -24,9 +24,7 @@
 	},
 	"dependencies": {
 		"@astrojs/svelte": "^9.0.1",
-		"arktype": "^2.2.7",
 		"astro": "^7.3.5",
-		"bits-ui": "^2.19.3",
 		"sharp": "^0.35.6",
 		"svelte": "^5.57.1"
 	},

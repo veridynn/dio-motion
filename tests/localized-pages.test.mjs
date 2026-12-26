@@ -106,18 +106,18 @@ function checkLanguageToggle(html, locale, target) {
 	);
 }
 
-for (const [locale, heading, lead, submit] of [
+for (const [locale, heading, lead, subject] of [
 	[
 		"de",
 		"Mittelmäßig war nie eine Option.",
-		"Schreib mir, worum es geht.",
-		"Anfrage senden",
+		"Schreib mir, worum es geht. Deine Ziele, Beschwerden, bisherigen Erfahrungen. Ich melde mich.",
+		"Erstes Gespräch",
 	],
 	[
 		"en",
 		"Mediocre was never an option.",
-		"Tell me about your goals.",
-		"Send enquiry",
+		"Tell me what it’s about. Your goals, health concerns, past experience. I’ll be in touch.",
+		"Personal training enquiry",
 	],
 ]) {
 	const home = locale === "de" ? "/" : "/en/";
@@ -153,7 +153,6 @@ for (const [locale, heading, lead, submit] of [
 					"Für einen definierten Zeitraum, mit klarem Rahmen.",
 					"Personal Training ist Maßarbeit.",
 					"Bereit, wenn du es bist.",
-					"Schreib mir, worum es geht. Ich melde mich.",
 					"Persönliches Training in Berlin-Charlottenburg",
 				]
 			: [
@@ -164,7 +163,6 @@ for (const [locale, heading, lead, submit] of [
 					"Focused block",
 					"Personal training is tailored to you.",
 					"Ready when you are.",
-					"Tell me about your goals. I’ll get back to you.",
 					"Let’s talk",
 					"Personal training in Berlin-Charlottenburg",
 				];
@@ -273,168 +271,32 @@ for (const [locale, heading, lead, submit] of [
 	assert.ok(
 		html.includes('hreflang="x-default" href="https://diomotion.com/"'),
 	);
-	assert.ok(
-		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*client="load"/.test(
-			html,
-		),
-		"Contact entry and form share one hydrated Svelte island",
-	);
-	const contactIsland = html.match(
-		/<astro-island[^>]*component-url="[^"]*ContactSection[^"]*"[^>]*>/,
-	)?.[0];
-	assert.ok(
-		contactIsland?.includes('data-astro-transition-persist="contact-form"'),
-		"The complete contact section preserves its form state across navigation",
-	);
 	const contact = html.match(
 		new RegExp(
-			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>(?:\\s|<!--.*?-->)*<\\/astro-island>(?:\\s|<!--.*?-->)*<\\/main>`,
+			`<section\\b[^>]*id="${contactId}"[^>]*>(.*?)<\\/section>\\s*<\\/main>`,
 			"s",
 		),
 	)?.[1];
 	assert.ok(contact, "Contact is the last homepage section");
 	assert.ok(
-		!/<div[^>]*class="contact__form[^"]*"[^>]*(?:\binert\b|aria-hidden="true")/.test(
-			contact,
-		),
-		"Without JavaScript the form is visible and operable",
-	);
-	assert.ok(contact.includes(lead), "Contact introduction is translated");
-	assert.equal(
-		contact
-			.match(/<p[^>]*class="lead[^"]*"[^>]*>(.*?)<\/p>/s)?.[1]
-			.replace(/<!--.*?-->/gs, "")
-			.trim(),
-		locale === "de"
-			? "Schreib mir, worum es geht. Ich melde mich."
-			: "Tell me about your goals. I’ll get back to you.",
-		"The contact introduction promises no response time",
-	);
-	assert.ok(
-		!contact.includes('role="status"') &&
-			!html.includes(locale === "de" ? "Angekommen." : "Received.") &&
-			!html.includes(
-				locale === "de" ? "Das hat nicht geklappt." : "Something went wrong.",
-			),
-		"No result message is rendered before the form was sent",
-	);
-	assert.ok(
-		contact.indexOf('type="submit"') < contact.indexOf('href="mailto:'),
-		"The direct email note follows the send button",
-	);
-	assert.ok(contact.includes(submit), "Form button is translated");
-	for (const [field, id, label] of [
-		["name", "name", "Name"],
-		["email", "email", locale === "de" ? "E-Mail" : "Email"],
-		["message", "nachricht", locale === "de" ? "Nachricht" : "Message"],
-	]) {
-		const input = contact.match(
-			new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`),
-		)?.[0];
-		assert.ok(input?.includes(`id="${id}"`));
-		assert.ok(
-			input.includes('placeholder=" "'),
-			"Floating labels have a blank placeholder hook",
-		);
-		assert.ok(
-			contact.indexOf(`for="${id}"`) < contact.indexOf(input),
-			"Each label precedes its field",
-		);
-		const renderedLabel = contact.match(
-			new RegExp(`<label\\b[^>]*for="${id}"[^>]*>(.*?)<\\/label>`, "s"),
-		)?.[1];
-		assert.ok(
-			renderedLabel?.includes(label),
-			`${field} keeps a real localised label`,
-		);
-	}
-	assert.match(
-		contact,
-		/<textarea[^>]*name="message"[^>]*rows="1"/,
-		"The message starts at one line",
-	);
-	assert.ok(
-		contact.includes(
-			locale === "de" ? "Oder direkt per Mail." : "Or email me directly.",
-		),
-	);
-	assert.ok(
-		contact.includes(
-			`href="mailto:silvo@diomotion.com?subject=${encodeURIComponent(locale === "de" ? "Erstes Gespräch" : "Personal training enquiry")}"`,
-		),
-		"The direct email alternative retains the localised subject",
-	);
-	for (const field of ["name", "email", "message"]) {
-		assert.ok(
-			new RegExp(`<p[^>]*id="${field}-error"[^>]*aria-live="polite"`).test(
-				contact,
-			),
-			"Each field keeps a live error slot before validation",
-		);
-	}
-	const form = contact.match(/<form\b[^>]*>/)?.[0];
-	assert.ok(
-		form?.includes('method="post"'),
-		"Form submits without exposing fields in URL queries",
-	);
-	const action = form.match(/action="([^"]*)"/)?.[1];
-	if (action) {
-		assert.match(
-			action,
-			/^https:\/\/form\.taxi\/s\/[A-Za-z0-9_-]+$/,
-			"Configured form posts only to its Form.taxi endpoint",
-		);
-	} else {
-		assert.match(
-			contact,
-			/<fieldset[^>]*disabled/,
-			"Unconfigured no-JavaScript form cannot submit to the site",
-		);
-	}
-	assert.match(contact, /<input[^>]*type="hidden"[^>]*name="_subject"/);
-	assert.match(
-		contact,
-		new RegExp(`<input[^>]*name="_lang"[^>]*value="${locale}"`),
-		"Provider fallback language follows the page",
+		contact.includes(lead),
+		"The contact introduction is translated and promises no response time",
 	);
 	assert.match(
 		contact,
-		/<div[^>]*hidden[^>]*aria-hidden="true"[^>]*>\s*<input[^>]*name="_gotcha"[^>]*tabindex="-1"[^>]*autocomplete="off"/,
-		"Honeypot is hidden from users and excluded from keyboard navigation",
-	);
-	assert.ok(
-		!/web3forms|hcaptcha|h-captcha|name="access_key"|name="from_name"/i.test(
-			contact,
+		new RegExp(
+			`<a\\b[^>]*href="mailto:silvo@diomotion\\.com\\?subject=${encodeURIComponent(subject)}"[^>]*>silvo@diomotion\\.com</a>`,
 		),
-		"Old provider fields, CAPTCHA and notices are removed",
+		"The email address is a mail link with a localised subject",
 	);
 	assert.ok(
-		/<input[^>]*name="email"[^>]*required/.test(contact),
-		"Email is required",
+		!/<(?:form|input|textarea)\b|form\.taxi/.test(html),
+		"The homepage has no contact form",
 	);
-	assert.ok(
-		/<textarea[^>]*name="message"[^>]*required/.test(contact),
-		"Message is required",
-	);
-	assert.ok(
-		!html.includes("Prepare email") && !html.includes("E-Mail vorbereiten"),
-		"Email draft flow is removed",
-	);
-	assert.equal(
-		(html.match(/<form\b/g) || []).length,
-		1,
-		"One contact form per homepage",
-	);
-	for (const name of ["name", "email", "message"]) {
-		assert.ok(
-			contact.includes(`name="${name}"`),
-			`Contact form includes ${name}`,
-		);
-	}
 	assert.equal(
 		(html.match(new RegExp(`href="${home}#${contactId}"`, "g")) || []).length,
 		4,
-		"Header, mobile, hero and footer links target the form",
+		"Header, mobile, hero and footer links target the contact section",
 	);
 	const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
 	for (const id of locale === "de"
@@ -513,10 +375,7 @@ for (const [de, en, deHeading, enHeading] of [
 			/<nav\b[^>]*class="[^"]*\bis-scrolled\b[^"]*"/,
 			"Legal navigation renders with the light surface before hydration",
 		);
-		assert.ok(
-			!html.includes("<form"),
-			"Empty legal pages contain no contact form",
-		);
+		assert.ok(!html.includes("<form"), "Legal pages contain no form");
 		assert.ok(
 			!html
 				.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1]
@@ -579,5 +438,5 @@ for (const file of readdirSync("dist", { recursive: true }))
 			`${file}: nothing is written to browser storage`,
 		);
 console.log(
-	"Localized homepages, legal pages, contact forms, anchor links, metadata and redirects passed",
+	"Localized homepages, legal pages, contact links, anchor links, metadata and redirects passed",
 );

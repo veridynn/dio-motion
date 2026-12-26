@@ -9,10 +9,8 @@ and documentation conventions.
 ## Development
 
 Use the Node.js and pnpm versions specified in [package.json](package.json).
-On a first checkout, create `.env` from the template; preserve an existing `.env`.
 
 ```sh
 pnpm install
-cp -n .env.example .env
 pnpm dev --background
 ```

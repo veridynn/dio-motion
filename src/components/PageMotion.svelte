@@ -84,7 +84,6 @@
 					show(element, false);
 				}
 			}
-			document.dispatchEvent(new Event("ride-end"));
 		}
 
 		function ride(top: number, target: HTMLElement | null) {

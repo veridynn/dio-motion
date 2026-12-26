@@ -3,7 +3,7 @@
 | Task | Guide |
 | --- | --- |
 | Change routes, translations, or navigation persistence | [Architecture](architecture.md) |
-| Configure or change contact delivery | [Contact](contact.md) |
+| Change the contact route | [Contact](contact.md) |
 | Change layout, controls, or motion | [Design](design.md) |
 | Manage local servers, tooling, or generated files | [Development](development.md) |
 | Write tickets, name branches, commits, or pull requests | [Project rules](../RULES.md) |

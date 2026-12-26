@@ -115,10 +115,6 @@ picture {
 	corner-shape: squircle;
 }
 
-.contact :is(input, textarea) {
-	corner-shape: squircle;
-}
-
 .text-link {
 	position: relative;
 	color: inherit;
