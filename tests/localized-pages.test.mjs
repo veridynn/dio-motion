@@ -144,9 +144,10 @@ for (const [locale, heading, lead, subject] of [
 	const approvedCopy =
 		locale === "de"
 			? [
-					"Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+					"<title>dio motion.\u2002Persönliches Training in Berlin</title>",
+					"Für alle, die Training ernst nehmen\nund Fortschritt erwarten.",
 					"Fortschritt, der anhält und belastbar macht.",
-					"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+					"Qualität, Rotation und Genuss. Eine Ernährung, die zu dir und deinem Alltag passt. Dazu deine Basis an Nahrungsergänzung.",
 					"Erholung ist kein Luxus, sondern die Voraussetzung. Der Raum, in dem Veränderung entsteht.",
 					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
 					"Training nach Bedarf, ohne feste Taktung.",
@@ -159,8 +160,10 @@ for (const [locale, heading, lead, subject] of [
 					"Persönliches Training in Berlin-Charlottenburg",
 				]
 			: [
-					"For those who take training seriously – and expect progress.",
+					"<title>dio motion.\u2002Personal training in Berlin</title>",
+					"For those who take training seriously\nand expect progress.",
 					"Progress that lasts and builds resilience.",
+					"Quality, variety and enjoyment. Nutrition that fits you and your everyday life. Plus your basic supplements.",
 					"Initial assessment",
 					"Open block",
 					"Focused block",
@@ -370,6 +373,7 @@ for (const [de, en, deHeading, enHeading] of [
 		);
 		assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`));
 		assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`));
+		assert.ok(html.includes(`<title>${heading} · dio motion.</title>`));
 		assert.ok(
 			html.includes(`rel="canonical" href="https://diomotion.com${path}"`),
 		);

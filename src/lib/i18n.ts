@@ -25,7 +25,7 @@ export const routes = {
 
 export const copy = {
 	de: {
-		homeTitle: "dio motion. — Persönliches Training in Berlin",
+		homeTitle: "dio motion.\u2002Persönliches Training in Berlin",
 		homeDescription:
 			"Persönliches Training in Berlin mit Silvo Miguel. Training, Ernährung und Ruhe mit Fokus und Struktur.",
 		cta: "Erstes Gespräch anfragen",
@@ -43,7 +43,7 @@ export const copy = {
 		privacy: "Datenschutzerklärung",
 		preview: "Vorschau",
 		hero: "Mittelmäßig war nie eine Option.",
-		bridge: "Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+		bridge: "Für alle, die Training ernst nehmen\nund Fortschritt erwarten.",
 		bridgeLead: "Fortschritt, der anhält und belastbar macht.",
 		photoAlt: "Silvo Miguel sitzt auf einer breiten Treppe.",
 		approachHeading: [
@@ -57,7 +57,7 @@ export const copy = {
 			],
 			[
 				"Ernährung",
-				"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+				"Qualität, Rotation und Genuss. Eine Ernährung, die zu dir und deinem Alltag passt. Dazu deine Basis an Nahrungsergänzung.",
 			],
 			[
 				"Ruhe",
@@ -95,7 +95,7 @@ export const copy = {
 		emailSubject: "Erstes Gespräch",
 	},
 	en: {
-		homeTitle: "dio motion. — Personal training in Berlin",
+		homeTitle: "dio motion.\u2002Personal training in Berlin",
 		homeDescription:
 			"Personal training in Berlin with Silvo Miguel. Training, nutrition and rest with focus and structure.",
 		cta: "Let’s talk",
@@ -113,7 +113,7 @@ export const copy = {
 		privacy: "Privacy policy",
 		preview: "Preview",
 		hero: "Mediocre was never an option.",
-		bridge: "For those who take training seriously – and expect progress.",
+		bridge: "For those who take training seriously\nand expect progress.",
 		bridgeLead: "Progress that lasts and builds resilience.",
 		photoAlt: "Silvo Miguel sitting on a wide flight of steps.",
 		approachHeading: [
@@ -124,7 +124,7 @@ export const copy = {
 			["Training", "Each session builds on the last. Progress is no accident."],
 			[
 				"Nutrition",
-				"Quality, variety, enjoyment. Nutrition that fits your life – and that you can keep up.",
+				"Quality, variety and enjoyment. Nutrition that fits you and your everyday life. Plus your basic supplements.",
 			],
 			["Rest", "Rest is the foundation: the space where change happens."],
 		],
