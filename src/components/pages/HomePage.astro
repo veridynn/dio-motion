@@ -5,8 +5,9 @@ import ContactShortcut from "../ContactShortcut.svelte";
 import About from "../home/About.astro";
 import Approach from "../home/Approach.astro";
 import Bridge from "../home/Bridge.astro";
-import ContactCallout from "../home/ContactCallout.astro";
+import Contact from "../home/Contact.astro";
 import Hero from "../home/Hero.astro";
+import Photo from "../home/Photo.astro";
 import Services from "../home/Services.astro";
 
 interface Props {
@@ -24,9 +25,10 @@ const t = copy[locale];
 >
 	<Hero locale={locale} />
 	<Bridge locale={locale} />
+	<Photo locale={locale} />
 	<Approach locale={locale} />
 	<Services locale={locale} />
 	<About locale={locale} />
 	<ContactShortcut locale={locale} client:load />
-	<ContactCallout locale={locale} />
+	<Contact locale={locale} />
 </SiteLayout>

@@ -1,0 +1,42 @@
+---
+import { emailAddress, emailHref } from "../../lib/contact";
+import { copy, type Locale, sectionIds } from "../../lib/i18n";
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section
+	class="section contact"
+	id={sectionIds.contact[locale]}
+	aria-labelledby="contact-heading"
+>
+	<div class="contact__inner center">
+		<h2 class="h-section reveal" id="contact-heading">{t.ready}</h2>
+		<p class="lead reveal">{t.contactLead}</p>
+		<p class="lead reveal">
+			<a class="text-link" href={emailHref(t.emailSubject)}>{emailAddress}</a>
+		</p>
+	</div>
+</section>
+<style>
+	.contact {
+		/* The last section: more room before the footer. */
+		padding-bottom: calc(var(--section-y) * 1.8);
+	}
+	.contact__inner {
+		max-width: 40rem;
+		margin: 0 auto;
+	}
+	.contact .lead {
+		margin-top: var(--stack);
+	}
+	/* The only way to get in touch: always underlined. */
+	.contact .text-link {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+</style>

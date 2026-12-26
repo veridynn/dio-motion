@@ -25,11 +25,11 @@ export const routes = {
 
 export const copy = {
 	de: {
-		homeTitle: "dio motion. — Persönliches Training in Berlin",
+		homeTitle: "dio motion.\u2002Persönliches Training in Berlin",
 		homeDescription:
 			"Persönliches Training in Berlin mit Silvo Miguel. Training, Ernährung und Ruhe mit Fokus und Struktur.",
 		cta: "Erstes Gespräch anfragen",
-		tagline: "Persönliches Training in Berlin",
+		tagline: "Silvo Miguel · Persönliches Training in Berlin",
 		footerTagline: "Persönliches Training in Berlin-Charlottenburg",
 		skip: "Zum Inhalt",
 		navigation: "Hauptnavigation",
@@ -43,8 +43,9 @@ export const copy = {
 		privacy: "Datenschutzerklärung",
 		preview: "Vorschau",
 		hero: "Mittelmäßig war nie eine Option.",
-		bridge: "Für alle, die Training ernst nehmen – und Fortschritt erwarten.",
+		bridge: "Für alle, die Training ernst nehmen\nund Fortschritt erwarten.",
 		bridgeLead: "Fortschritt, der anhält und belastbar macht.",
+		photoAlt: "Silvo Miguel sitzt auf einer breiten Treppe.",
 		approachHeading: [
 			["Das ", "Was", " ist austauschbar."],
 			["Das ", "Wie", " ist Handwerk."],
@@ -56,7 +57,7 @@ export const copy = {
 			],
 			[
 				"Ernährung",
-				"Qualität, Rotation, Genuss. Ernährung, die zu dir passt – und umgekehrt.",
+				"Qualität, Rotation und Genuss. Eine Ernährung, die zu dir und deinem Alltag passt. Dazu deine Basis an Nahrungsergänzung.",
 			],
 			[
 				"Ruhe",
@@ -72,7 +73,13 @@ export const copy = {
 				"Fokussierter Block",
 				"Für einen definierten Zeitraum, mit klarem Rahmen.",
 			],
+			[
+				"Eigenständiges Training",
+				"Du trainierst, wo du bist. Ich begleite dich mit Trainingsplan und Video-Feedback. Auf Wunsch mit Checkups.",
+			],
 		],
+		servicesPlace: "Vor Ort in Berlin-Charlottenburg oder per Video.",
+		portraitAlt: "Silvo Miguel steht vor einer hellen Wand.",
 		aboutHeading: "Bewegung als",
 		aboutWords: ["Instinkt.", "Studium.", "Handwerk."],
 		aboutPause: "Animation anhalten",
@@ -83,32 +90,16 @@ export const copy = {
 		],
 		aboutBody: "Personal Training ist Maßarbeit.",
 		ready: "Bereit, wenn du es bist.",
-		contactLead: "Schreib mir, worum es geht. Ich melde mich.",
-		name: "Name",
-		email: "E-Mail",
-		message: "Nachricht",
-		sendMessage: "Anfrage senden",
-		optional: "(optional)",
-		formSuccess: "Angekommen.",
-		directEmail: "Oder direkt per Mail.",
-		formError: "Das hat nicht geklappt.",
-		// Text, email address, text, retry control, text.
-		formErrorLead: [
-			"Schreib mir gerne direkt an ",
-			" oder ",
-			"versuch es noch einmal",
-			".",
-		],
-		emailError: "Bitte gib eine gültige E-Mail-Adresse ein",
-		messageError: "Bitte schreibe eine Nachricht",
+		contactLead:
+			"Schreib mir, worum es geht. Deine Ziele, Beschwerden, bisherigen Erfahrungen. Ich melde mich.",
 		emailSubject: "Erstes Gespräch",
 	},
 	en: {
-		homeTitle: "dio motion. — Personal training in Berlin",
+		homeTitle: "dio motion.\u2002Personal training in Berlin",
 		homeDescription:
 			"Personal training in Berlin with Silvo Miguel. Training, nutrition and rest with focus and structure.",
 		cta: "Let’s talk",
-		tagline: "Personal training in Berlin",
+		tagline: "Silvo Miguel · Personal training in Berlin",
 		footerTagline: "Personal training in Berlin-Charlottenburg",
 		skip: "Skip to content",
 		navigation: "Main navigation",
@@ -122,8 +113,9 @@ export const copy = {
 		privacy: "Privacy policy",
 		preview: "Preview",
 		hero: "Mediocre was never an option.",
-		bridge: "For those who take training seriously – and expect progress.",
+		bridge: "For those who take training seriously\nand expect progress.",
 		bridgeLead: "Progress that lasts and builds resilience.",
+		photoAlt: "Silvo Miguel sitting on a wide flight of steps.",
 		approachHeading: [
 			["The ", "what", " is interchangeable."],
 			["The ", "how", " is craft."],
@@ -132,7 +124,7 @@ export const copy = {
 			["Training", "Each session builds on the last. Progress is no accident."],
 			[
 				"Nutrition",
-				"Quality, variety, enjoyment. Nutrition that fits your life – and that you can keep up.",
+				"Quality, variety and enjoyment. Nutrition that fits you and your everyday life. Plus your basic supplements.",
 			],
 			["Rest", "Rest is the foundation: the space where change happens."],
 		],
@@ -142,7 +134,13 @@ export const copy = {
 		tiers: [
 			["Open block", "Training when you need it, without a fixed schedule."],
 			["Focused block", "For a set period, with a clear structure."],
+			[
+				"Independent Training",
+				"You train where you are. I support you with a training plan and video feedback. With checkups on request.",
+			],
 		],
+		servicesPlace: "In person in Berlin-Charlottenburg or by video.",
+		portraitAlt: "Silvo Miguel standing in front of a pale wall.",
 		aboutHeading: "Movement as",
 		aboutWords: ["instinct.", "study.", "craft."],
 		aboutPause: "Pause animation",
@@ -153,18 +151,8 @@ export const copy = {
 		],
 		aboutBody: "Personal training is tailored to you.",
 		ready: "Ready when you are.",
-		contactLead: "Tell me about your goals. I’ll get back to you.",
-		name: "Name",
-		email: "Email",
-		message: "Message",
-		sendMessage: "Send enquiry",
-		optional: "(optional)",
-		formSuccess: "Received.",
-		directEmail: "Or email me directly.",
-		formError: "Something went wrong.",
-		formErrorLead: ["Email me directly at ", " or ", "try again", "."],
-		emailError: "Please enter a valid email address",
-		messageError: "Please add a message",
+		contactLead:
+			"Tell me what it’s about. Your goals, health concerns, past experience. I’ll be in touch.",
 		emailSubject: "Personal training enquiry",
 	},
 };

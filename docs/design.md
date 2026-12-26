@@ -18,11 +18,10 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
 - Two sections are always `2 × --section-y` apart. Sections are as high as their
   content; nothing snaps.
 - Buttons (`.btn`) are a tint of their text colour that fills on hover;
-  `.btn--light` is the form on the slab. Only the send button is filled from the
-  start. Preserve the ordinary rounded-corner fallback for `corner-shape: squircle`.
+  `.btn--light` is the form on the slab. Preserve the ordinary rounded-corner fallback for `corner-shape: squircle`.
 - `.text-link` is the inline link on the wall, with a 44px tap area. It is
   underlined; from 861px with a fine pointer the underline shows on hover and
-  focus only. The email address below the form is always underlined. Links do
+  focus only. The email address in 06 is always underlined. Links do
   not grow. [Link.astro](../src/components/Link.astro) is the footer link: muted,
   `--putz` on hover and focus.
 - Focus rings are `--ink` on the wall and `--putz` on the slab and on the navbar
@@ -32,6 +31,14 @@ them and owns base styles, shared controls, scroll reveals and view transitions.
   stays in [src/assets/icons](../src/assets/icons/).
 - Preserve the self-hosted Manrope [SIL Open Font License](../public/fonts/manrope/OFL.txt)
   when redistributing fonts.
+
+## Photos
+
+- The stairs photo stands between 02 and 03 as a band with the page margin: no
+  shadow, no frame, no reveal, at least 28rem high. Narrow windows lose only its
+  sides, with the face in the middle. The portrait in 05 is 4:5.
+- Remove metadata, above all the location, before adding a photo: the repository
+  is public.
 
 ## Navigation
 
@@ -66,8 +73,7 @@ not from long durations.
   same-page links with a critically damped spring
   ([motion.ts](../src/lib/motion.ts)) to the position a native jump reaches, then
   focuses the target. Wheel, touch and scroll keys cancel it. During a ride
-  `<html>` carries `is-riding` and reveals rest; `ride-end`
-  fires on `document` afterwards. The skip link is left to the browser.
+  `<html>` carries `is-riding` and reveals rest. The skip link is left to the browser.
 - **Reveals.** `.reveal` elements fade in where they stand, at every width. Only
   the three pillars in 03 also move: they come down from above
   (`--reveal-from`). Each one plays once per page
@@ -78,47 +84,19 @@ not from long durations.
   complete static heading. A button that is visible on keyboard focus pauses the
   roll; so do a resting pointer and a tap. Keep the word field as wide as the
   longest word.
-- **Contact entry.** From 861px the introduction first stands centred, measured
-  on its set text, then moves left in 400 ms with a soft start and end. The
-  form fades in where it stands, starting 100 ms later, so the entry takes
-  500 ms in all and has no wait before it. The waiting form is only transparent:
-  never `inert`, hidden from assistive technology or blocked. Focus inside it
-  starts the entry at once, without the 100 ms. Nothing moves focus.
-- **Contact result.** After sending, the section's content fades out and the
-  message stands alone at the height of the window's middle, inside the section
-  ([`messageOffset`](../src/lib/motion.ts)). The section keeps its height and
-  nothing scrolls. Focus moves to the message heading, so it is read once; there
-  is no live region.
 - **Page and language changes.** View transitions. Between pages the old page
   fades out, then the new one fades in, while the navbar stands still. A language
   switch sets `data-language-switch` on `<html>`: both versions cross-fade in
   place, and the blocks are named for that change only, so one whose height
-  differs glides. Do not use view transitions inside the contact section: a
-  running transition blocks clicks on the whole page.
-
-## Contact fields
-
-- Fields are transparent with a `--linie` underline. Each real label rests in
-  its empty field and moves above it on focus, on a value and on autofill; the
-  blank `placeholder` is the hook for that.
-- Focus doubles the underline in `--ink`; the fields have no other focus ring.
-  Errors keep `--error` and must not change field dimensions: every field has a
-  reserved error slot, and the email and message slots hold an `aria-hidden`
-  sizing copy next to the live message.
-- The message starts at one line and grows to eight before it scrolls; native
-  `field-sizing` handles this where supported, with a measurement fallback.
-- The send button is full width below 861px, with the email alternative below
-  it. From 861px the alternative stands left of the button; the button stays
-  first in the focus order. While sending the button keeps its label at half
-  opacity.
+  differs glides.
 
 ## Preferences
 
-- **Reduced motion:** no reveals, word roll, spring, entry, fades or view
+- **Reduced motion:** no reveals, word roll, spring, fades or view
   transitions; every element is in its final state from the start. The global
   override switches every transition off, colour included, and must keep
   beating scoped component styles. View transition animations are opted into with `prefers-reduced-motion: no-preference`.
 - **More contrast:** `--linie` becomes `--stone`, the scrolled navbar gets an
   `--ink` border and muted footer text becomes `--putz`.
-- **No JavaScript:** the final layout, all three About words, a visible form and
-  ordinary anchor jumps.
+- **No JavaScript:** the final layout, all three About words and ordinary
+  anchor jumps.

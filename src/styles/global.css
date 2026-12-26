@@ -115,10 +115,6 @@ picture {
 	corner-shape: squircle;
 }
 
-.contact :is(input, textarea) {
-	corner-shape: squircle;
-}
-
 .text-link {
 	position: relative;
 	color: inherit;
@@ -338,6 +334,9 @@ html[data-language-switch] .hero {
 }
 html[data-language-switch] main > section:nth-of-type(1) {
 	view-transition-name: section-1;
+}
+html[data-language-switch] .photo {
+	view-transition-name: photo;
 }
 html[data-language-switch] main > section:nth-of-type(2) {
 	view-transition-name: section-2;

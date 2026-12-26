@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Dio Motion's German/English personal-training site uses static Astro pages,
-Svelte islands, and direct Form.taxi delivery; there is no application server.
+Svelte islands, and an email link for enquiries; there is no application server.
 Use pnpm package scripts. [README](README.md) covers setup.
 
 When changing public copy, routes, or anchors, update German and English together.
@@ -11,7 +11,7 @@ checks and record project overrides in the relevant guide.
 ## Before changing a boundary
 
 - Routes, translations, or persisted islands: read [architecture](docs/architecture.md).
-- Contact configuration or submission: read [contact](docs/contact.md).
+- Contact route: read [contact](docs/contact.md).
 - Layout, controls, or motion: read [design constraints](docs/design.md).
 - Local servers, tooling, or generated files: read [development](docs/development.md).
 - Create, split, update, or complete tickets: read [ticket conventions](RULES.md#tickets).
@@ -26,7 +26,7 @@ checks and record project overrides in the relevant guide.
 | Changed behavior | Required verification |
 | --- | --- |
 | Astro, Svelte, or TypeScript | `pnpm check` and `pnpm knip` |
-| Contact validation or delivery | Also `pnpm test` |
+| Motion helpers | Also `pnpm test` |
 | Routes, translations, anchors, or rendered content | Also `pnpm test:pages` (build included) |
 | Other built-site changes | `pnpm build` unless covered above |
 | Visuals or interactions | Affected desktop/mobile views; keyboard, focus, and reduced motion for changed controls |

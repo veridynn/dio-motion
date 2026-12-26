@@ -1,5 +1,5 @@
 :root {
-	/* Wall (putz), slab (smoke) and the portrait placeholder (platte-hell). */
+	/* Wall (putz) and slab (smoke). */
 	--putz: #e4dcd3;
 	/* For shades on dark ground: rgba(var(--putz-rgb), 0.72). The opacity
      property would multiply on nested elements. */
@@ -8,9 +8,7 @@
 	--ink: #191714;
 	--graphit: #403b36;
 	--linie: rgba(140, 123, 107, 0.45);
-	--platte-hell: #ede7e0;
 	--stone: #7a7068;
-	--error: #a13a2a;
 
 	--font:
 		"Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
