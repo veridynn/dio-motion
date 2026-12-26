@@ -151,6 +151,9 @@ for (const [locale, heading, lead, subject] of [
 					"Wir beginnen bei der Funktion und gehen gezielt in die Tiefe.",
 					"Training nach Bedarf, ohne feste Taktung.",
 					"Für einen definierten Zeitraum, mit klarem Rahmen.",
+					"Eigenständiges Training",
+					"Du trainierst, wo du bist. Ich begleite dich mit Trainingsplan und Video-Feedback. Auf Wunsch mit Checkups.",
+					"Vor Ort in Berlin-Charlottenburg oder per Video.",
 					"Personal Training ist Maßarbeit.",
 					"Bereit, wenn du es bist.",
 					"Persönliches Training in Berlin-Charlottenburg",
@@ -161,6 +164,9 @@ for (const [locale, heading, lead, subject] of [
 					"Initial assessment",
 					"Open block",
 					"Focused block",
+					"Independent Training",
+					"You train where you are. I support you with a training plan and video feedback. With checkups on request.",
+					"In person in Berlin-Charlottenburg or by video.",
 					"Personal training is tailored to you.",
 					"Ready when you are.",
 					"Let’s talk",
@@ -174,10 +180,10 @@ for (const [locale, heading, lead, subject] of [
 	assert.ok(
 		hero?.includes(
 			locale === "de"
-				? "Persönliches Training in Berlin."
-				: "Personal training in Berlin.",
+				? ">Silvo Miguel · Persönliches Training in Berlin<"
+				: ">Silvo Miguel · Personal training in Berlin<",
 		),
-		"The hero keeps its own Berlin tagline and punctuation",
+		"The hero names Silvo Miguel and keeps its own Berlin tagline",
 	);
 	assert.ok(
 		!hero.includes("Charlottenburg"),
@@ -224,6 +230,14 @@ for (const [locale, heading, lead, subject] of [
 		about,
 		/<span[^>]*class="visual-heading[^"]*"[^>]*aria-hidden="true"/,
 		"Animated words do not generate repeated screen-reader announcements",
+	);
+	assert.ok(
+		about
+			.replace(/\s+/g, " ")
+			.includes(
+				"B.A. Sportwissenschaften (JGU Mainz) · Trainer A-Lizenz (YPSI) · Certified Exercise Therapist",
+			),
+		"The qualifications stand below the signature in both languages",
 	);
 	const visualHeading = about.match(
 		/<span[^>]*class="prefix[^"]*"[^>]*>(.*?)<\/span>/s,

@@ -29,7 +29,7 @@ export const copy = {
 		homeDescription:
 			"Persönliches Training in Berlin mit Silvo Miguel. Training, Ernährung und Ruhe mit Fokus und Struktur.",
 		cta: "Erstes Gespräch anfragen",
-		tagline: "Persönliches Training in Berlin",
+		tagline: "Silvo Miguel · Persönliches Training in Berlin",
 		footerTagline: "Persönliches Training in Berlin-Charlottenburg",
 		skip: "Zum Inhalt",
 		navigation: "Hauptnavigation",
@@ -73,7 +73,12 @@ export const copy = {
 				"Fokussierter Block",
 				"Für einen definierten Zeitraum, mit klarem Rahmen.",
 			],
+			[
+				"Eigenständiges Training",
+				"Du trainierst, wo du bist. Ich begleite dich mit Trainingsplan und Video-Feedback. Auf Wunsch mit Checkups.",
+			],
 		],
+		servicesPlace: "Vor Ort in Berlin-Charlottenburg oder per Video.",
 		portraitAlt: "Silvo Miguel steht vor einer hellen Wand.",
 		aboutHeading: "Bewegung als",
 		aboutWords: ["Instinkt.", "Studium.", "Handwerk."],
@@ -94,7 +99,7 @@ export const copy = {
 		homeDescription:
 			"Personal training in Berlin with Silvo Miguel. Training, nutrition and rest with focus and structure.",
 		cta: "Let’s talk",
-		tagline: "Personal training in Berlin",
+		tagline: "Silvo Miguel · Personal training in Berlin",
 		footerTagline: "Personal training in Berlin-Charlottenburg",
 		skip: "Skip to content",
 		navigation: "Main navigation",
@@ -129,7 +134,12 @@ export const copy = {
 		tiers: [
 			["Open block", "Training when you need it, without a fixed schedule."],
 			["Focused block", "For a set period, with a clear structure."],
+			[
+				"Independent Training",
+				"You train where you are. I support you with a training plan and video feedback. With checkups on request.",
+			],
 		],
+		servicesPlace: "In person in Berlin-Charlottenburg or by video.",
 		portraitAlt: "Silvo Miguel standing in front of a pale wall.",
 		aboutHeading: "Movement as",
 		aboutWords: ["instinct.", "study.", "craft."],
